@@ -4,6 +4,15 @@
     <string name="sc_kids_guard_name">Kids World Guard</string>
     <string name="sc_kids_guard_description">Keeps children in Kids World: blocks the settings key and closes apps that are not allowed. Does not read screen content.</string>
     <string name="sc_parent_title">Parent area</string>
+    <string name="sc_adult_mode">Adult mode</string>
+    <string name="sc_adult_status">Unrestricted access · Child screen time is paused</string>
+    <string name="sc_adult_children">Return to children</string>
+    <string name="sc_adult_inputs">Inputs</string>
+    <string name="sc_adult_settings">Settings</string>
+    <string name="sc_adult_unavailable">Adult mode could not be unlocked. Please try again.</string>
+    <string name="sc_adult_lock_failed">Could not return to child mode. Please restart the TV.</string>
+    <string name="sc_adult_load_failed">Apps could not be loaded. Open Settings to access them.</string>
+    <string name="sc_adult_input_unavailable">The TV input menu is unavailable. Open Settings to select an input.</string>
     <string name="sc_parent_pin_enter">Enter PIN</string>
     <string name="sc_parent_pin_new">Choose a new PIN (4 digits)</string>
     <string name="sc_parent_pin_repeat">Repeat PIN</string>

@@ -4,6 +4,15 @@
     <string name="sc_kids_guard_name">Kids World Wächter</string>
     <string name="sc_kids_guard_description">Hält Kinder in Kids World: sperrt die Einstellungs-Taste und schließt Apps, die nicht freigegeben sind. Liest keine Bildschirminhalte.</string>
     <string name="sc_parent_title">Elternbereich</string>
+    <string name="sc_adult_mode">Erwachsenenmodus</string>
+    <string name="sc_adult_status">Uneingeschränkter Zugriff · Die Medienzeit der Kinder pausiert</string>
+    <string name="sc_adult_children">Zurück zu den Kindern</string>
+    <string name="sc_adult_inputs">Eingänge</string>
+    <string name="sc_adult_settings">Einstellungen</string>
+    <string name="sc_adult_unavailable">Der Erwachsenenmodus konnte nicht entsperrt werden. Bitte erneut versuchen.</string>
+    <string name="sc_adult_lock_failed">Der Kindermodus konnte nicht aktiviert werden. Bitte den Fernseher neu starten.</string>
+    <string name="sc_adult_load_failed">Apps konnten nicht geladen werden. Bitte über die Einstellungen öffnen.</string>
+    <string name="sc_adult_input_unavailable">Das Eingangsmenü ist nicht verfügbar. Bitte einen Eingang über die Einstellungen wählen.</string>
     <string name="sc_parent_pin_enter">PIN eingeben</string>
     <string name="sc_parent_pin_new">Neue PIN festlegen (4 Ziffern)</string>
     <string name="sc_parent_pin_repeat">PIN wiederholen</string>

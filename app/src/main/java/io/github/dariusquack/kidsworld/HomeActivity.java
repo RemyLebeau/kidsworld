@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import io.github.dariusquack.kidsworld.addon.kidsmode.KidsLock;
+
 
 /**
  * Kids World-Startbildschirm (HOME). Lädt die Apps und reicht sie an das Theme. Welches Theme, steht beim Bauen
@@ -44,6 +46,10 @@ public class HomeActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         takeExtras(getIntent());
+    }
+
+    private void createChildHome() {
+        if (theme != null) return;
         theme = SelectedTheme.create();
         setContentView(theme.create(this));
         IntentFilter f = new IntentFilter();
@@ -88,12 +94,14 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (openAdultHome()) return;
+        createChildHome();
         theme.onResume();
     }
 
     @Override
     protected void onPause() {
-        theme.onPause();
+        if (theme != null) theme.onPause();
         super.onPause();
     }
 
@@ -101,18 +109,27 @@ public class HomeActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         takeExtras(intent);
+        if (openAdultHome()) return;
+        createChildHome();
         if (intent != null && intent.hasCategory(Intent.CATEGORY_HOME)) theme.onHomePressed();
+    }
+
+    private boolean openAdultHome() {
+        if (!new KidsLock(this).adultMode()) return false;
+        startActivity(new Intent(this, AdultActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        return true;
     }
 
     @Override
     public void onBackPressed() {
         // Home ist die unterste Ebene: Zurück schließt nichts, das Theme entscheidet, was es bedeutet.
-        theme.onBackPressed();
+        if (theme != null) theme.onBackPressed();
     }
 
     @Override
     protected void onDestroy() {
-        unregisterReceiver(packages);
+        if (theme != null) unregisterReceiver(packages);
         worker.shutdownNow();
         super.onDestroy();
     }

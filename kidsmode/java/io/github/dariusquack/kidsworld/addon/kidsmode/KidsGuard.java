@@ -132,6 +132,14 @@ public final class KidsGuard extends AccessibilityService {
                     HomeApps.openSettings(KidsGuard.this);
                 });
             }
+
+            @Override
+            public void onLock() {
+                handler.post(() -> {
+                    setForeground(null);
+                    performGlobalAction(GLOBAL_ACTION_HOME);
+                });
+            }
         });
         remote.start();
         settings = KidsLock.settingsPackages(this);
@@ -148,7 +156,7 @@ public final class KidsGuard extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
-        if (lock == null || lock.guardPaused()) return false;
+        if (lock == null || lock.adultMode() || lock.guardPaused()) return false;
         if (BLOCKED_KEYS.contains(event.getKeyCode())) return true;
         return atHome && gate.fullBlock() && !FREE_KEYS.contains(event.getKeyCode());
     }
@@ -223,6 +231,10 @@ public final class KidsGuard extends AccessibilityService {
         }
         atHome = false;
         if (HELPERS.contains(pkg) || isKeyboard(pkg)) return;
+        if (lock.adultMode()) {
+            setForeground(null);
+            return;
+        }
         if (lock.guardPaused()) return;
         // Nur echte Activities zählen; Einblendungen (Lautstärke, Toasts, Dialoge) lässt er in Ruhe.
         if (!isActivity(pkg, clsCs.toString())) return;
@@ -248,7 +260,8 @@ public final class KidsGuard extends AccessibilityService {
      */
     private void count() {
         long now = SystemClock.elapsedRealtime();
-        if (foreground != null && payer != null && countedAt > 0 && screenOn && !payer.free.contains(foreground)) {
+        if (foreground != null && payer != null && countedAt > 0 && screenOn
+                && !lock.adultMode() && !payer.free.contains(foreground)) {
             db.addUsage(payer.id, Math.min(now - countedAt, 2 * TICK_MS));
         }
         countedAt = now;
@@ -263,7 +276,7 @@ public final class KidsGuard extends AccessibilityService {
 
     /** Beendet die laufende App, wenn gerade nichts erlaubt ist. */
     private void enforce() {
-        if (foreground != null && !lock.guardPaused() && !gate.mayRun(foreground)) {
+        if (foreground != null && !lock.adultMode() && !lock.guardPaused() && !gate.mayRun(foreground)) {
             foreground = null;
             performGlobalAction(GLOBAL_ACTION_HOME);
         }

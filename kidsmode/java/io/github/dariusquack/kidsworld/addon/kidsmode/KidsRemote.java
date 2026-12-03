@@ -57,6 +57,8 @@ public final class KidsRemote {
         void onMessage(String text);
 
         void onOpenSettings();
+
+        void onLock();
     }
 
     /** Name und Icon, wenn die Seite auf den Startbildschirm des Handys gelegt wird. */
@@ -552,7 +554,10 @@ public final class KidsRemote {
         if (a == null) return ctx.getString(R.string.sc_err_action);
         switch (a) {
             case "lock":
-                gate.setLockedNow("1".equals(q.get("v")));
+                boolean locked = "1".equals(q.get("v"));
+                if (locked && !lock.endAdultMode()) return ctx.getString(R.string.sc_adult_lock_failed);
+                gate.setLockedNow(locked);
+                if (locked) listener.onLock();
                 return null;
             case "calm":
                 lock.setCalmMotion("1".equals(q.get("v")));

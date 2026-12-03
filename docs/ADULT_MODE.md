@@ -1,0 +1,35 @@
+# Adult mode
+
+This fork adds Adult mode to Kids World's PIN-protected parent menu. Hold OK for five seconds on the children's home screen, enter the parent PIN, then select Adult mode.
+
+The adult page lists enabled apps with TV or ordinary Android launcher entries. It includes Inputs, Settings and Return to children. The guard allows adult app launches and remote keys, and excludes adult viewing from children's time accounts. Android's existing permissions and the TV's hardware capabilities still apply.
+
+Home returns to the adult page while the session is unlocked. Standby and app process restarts keep the session unlocked. Return to children clears the unlock and any temporary Settings pause before opening the children's home. Restarting the TV requires the parent PIN again. The session is tied to Android's boot count, so a device that cannot supply a boot count cannot unlock adult mode.
+
+The existing phone control to lock the TV also ends adult access and returns to the locked children's home. Unlocking from the phone clears the child lock and does not start an adult session.
+
+The child profiles, allowed apps, tasks, rewards, schedules and phone management use their existing implementation. The adult page has no new network service. The existing ten-minute Settings pause remains available in the parent menu.
+
+## Development checks
+
+Use JDK 17 and Android SDK platform 34, then run the existing build command.
+
+```sh
+./gradlew testDebugUnitTest assembleRelease
+```
+
+The additional Robolectric tests cover the PIN boundary, adult Home routing, reboot relocking, restoring key restrictions and excluding adult viewing from child usage. Robolectric and its Android framework images are test dependencies and are excluded from the APK.
+
+The adult activity is not exported. Its own startup check also refuses access without an unlocked parent session. Only the PIN-authenticated parent menu starts a new session. An unlimited child profile is not used for adult access.
+
+On real hardware, check app playback, the physical Home/Settings/Input keys, Live TV, HDMI, volume hold/repeat, standby and restart. Then return to children and check blocked apps, time expiry, bedtime and the phone controls. A successful build alone does not establish these hardware behaviors.
+
+## Deployment and rollback
+
+This branch contains code for review. Installing it is a separate step. Before changing a TV, capture a fresh baseline for every Android user and retain it privately outside the repository. It must include the active user, HOME resolution, package versions and install/enable states, component overrides, enabled accessibility services, accessibility enabled flag, firmware fingerprint and debugging settings. Save each existing base and split APK that an installation could replace, with hashes.
+
+For a TV currently using stock Google TV without KidsWorld installed, recovery consists of restoring the captured accessibility list and flag, restoring the exact previous package and component states for the stock launcher and setup wizard, restoring HOME, and removing this fork. Other Android users must keep their captured states. Use the exact recorded states, including apps that were already disabled. Check Home, profile switching and children's restrictions after a restart, then restore the debugging settings.
+
+If KidsWorld already exists, stop before replacing it unless its original signing key, APKs and private app data have a verified recovery path. Ordinary non-root ADB does not provide a complete private-data backup. Uninstalling would erase its PIN, children, tasks and usage. A new export or a different deployment plan is required before claiming a complete rollback in that case.
+
+The build keeps Kids World's application ID and uses version code 3. Updates need the same signing key. Keep private signing keys, TV settings dumps, account information and network details out of GitHub.

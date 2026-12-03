@@ -31,15 +31,33 @@ public final class KidsLock {
     private static final String KEY_FAILS = "pin_fails";
     private static final String KEY_LOCKED_UNTIL = "pin_locked_until";
     private static final String KEY_PAUSED_UNTIL = "guard_paused_until";
+    private static final String KEY_ADULT_BOOT = "adult_unlocked_boot";
 
     public enum Result { OK, WRONG, LOCKED }
 
     private final Context ctx;
     private final SharedPreferences prefs;
+    private final int bootCount;
 
     public KidsLock(Context ctx) {
         this.ctx = ctx.getApplicationContext();
         prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        bootCount = Settings.Global.getInt(ctx.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+    }
+
+    /** Adult access survives app restarts, but a TV restart always requires the PIN again. */
+    public boolean adultMode() {
+        return bootCount >= 0 && prefs.getInt(KEY_ADULT_BOOT, -1) == bootCount;
+    }
+
+    // Called only from the PIN-authenticated parent menu.
+    boolean startAdultMode() {
+        if (bootCount < 0) return false;
+        return prefs.edit().putInt(KEY_ADULT_BOOT, bootCount).remove(KEY_PAUSED_UNTIL).commit();
+    }
+
+    public boolean endAdultMode() {
+        return prefs.edit().remove(KEY_ADULT_BOOT).remove(KEY_PAUSED_UNTIL).commit();
     }
 
     /** Ruhige Animationen: weniger Bewegung und keine Überraschungen. */

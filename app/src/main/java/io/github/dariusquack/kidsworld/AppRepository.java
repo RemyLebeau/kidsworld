@@ -21,9 +21,18 @@ public final class AppRepository {
     private AppRepository() {}
 
     public static List<AppEntry> load(Context ctx) {
+        return load(ctx, false);
+    }
+
+    /** Adult home also includes sideloaded apps with an ordinary Android launcher entry. */
+    public static List<AppEntry> load(Context ctx, boolean includeStandardApps) {
         PackageManager pm = ctx.getPackageManager();
         Intent query = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-        List<ResolveInfo> found = pm.queryIntentActivities(query, 0);
+        List<ResolveInfo> found = new ArrayList<>(pm.queryIntentActivities(query, 0));
+        if (includeStandardApps) {
+            found.addAll(pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER), 0));
+        }
         List<AppEntry> apps = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (ResolveInfo ri : found) {
@@ -59,8 +68,13 @@ public final class AppRepository {
 
     /** Startet die App; false wenn das System sie nicht öffnen kann. */
     static boolean launch(Context ctx, AppEntry app) {
+        return launch(ctx, app, false);
+    }
+
+    static boolean launch(Context ctx, AppEntry app, boolean includeStandardApps) {
         PackageManager pm = ctx.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(app.pkg);
+        if (i == null && includeStandardApps) i = pm.getLaunchIntentForPackage(app.pkg);
         if (i == null) i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
                 .setComponent(app.component);
         try {

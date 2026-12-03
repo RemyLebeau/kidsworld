@@ -267,6 +267,13 @@
                 android:resource="@xml/input_key_service" />
         </service>
     
+        <activity
+            android:name="io.github.dariusquack.kidsworld.AdultActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
         <!-- Elternbereich hinter der PIN; nur über „OK 5 Sekunden halten“ auf der Startseite erreichbar.
              Nur in Debug-Builds per adb startbar (zum Testen im Emulator); die PIN fragt er trotzdem ab. -->
         <activity

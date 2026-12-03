@@ -2,6 +2,7 @@ package io.github.dariusquack.kidsworld.addon.kidsmode;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -17,6 +18,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.gathin.tvhome.R;
 
@@ -25,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 
 import io.github.dariusquack.kidsworld.AppEntry;
+import io.github.dariusquack.kidsworld.AdultActivity;
 import io.github.dariusquack.kidsworld.AppRepository;
 import io.github.dariusquack.kidsworld.HomeApps;
 
@@ -240,6 +243,14 @@ public final class ParentActivity extends Activity {
 
         int waiting = db.waiting().size();
         View first = addButton(getString(R.string.sc_parent_pending, waiting), v -> showPending());
+        menuButton(R.string.sc_adult_mode, v -> {
+            if (!lock.startAdultMode()) {
+                Toast.makeText(this, R.string.sc_adult_unavailable, Toast.LENGTH_LONG).show();
+                return;
+            }
+            startActivity(new Intent(this, AdultActivity.class));
+            finish();
+        });
         menuButton(R.string.sc_parent_menu_apps, v -> showAppChildren());
         menuButton(R.string.sc_parent_children, v -> showChildren());
         menuButton(lock.calmMotion() ? R.string.sc_parent_calm_on : R.string.sc_parent_calm_off, v -> {

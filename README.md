@@ -1,5 +1,7 @@
 # Kids World
 
+This fork adds PIN-protected [adult mode](docs/ADULT_MODE.md) with an unrestricted app page, Inputs and Settings.
+
 A home screen for Android TV made for children, built on the
 [Clean Your TV](https://github.com/Gathin23/cleanyourtv) launcher. Children see four illustrated worlds with a mascot
 and only the apps a parent allowed. Homework earns extra screen time: a child reports a task on the TV, a parent
