@@ -4,7 +4,7 @@ This fork adds Adult mode to Kids World's PIN-protected parent menu. Hold OK for
 
 The adult page lists enabled apps with TV or ordinary Android launcher entries. It includes Inputs, Settings and Return to children. The guard allows adult app launches and remote keys, and excludes adult viewing from children's time accounts. Android's existing permissions and the TV's hardware capabilities still apply.
 
-Home returns to the adult page while the session is unlocked. Standby and app process restarts keep the session unlocked. Return to children clears the unlock and any temporary Settings pause before opening the children's home. Restarting the TV requires the parent PIN again. The session is tied to Android's boot count, so a device that cannot supply a boot count cannot unlock adult mode.
+Home returns to the adult page while the session is unlocked. Standby clears adult access and the temporary Settings pause, and waking returns to the children's home. App process restarts while the TV is awake keep the session unlocked. Return to children also clears the unlock and any temporary Settings pause before opening the children's home. Restarting the TV requires the parent PIN again. The session is tied to Android's boot count, so a device that cannot supply a boot count cannot unlock adult mode.
 
 The existing phone control to lock the TV also ends adult access and returns to the locked children's home. Unlocking from the phone clears the child lock and does not start an adult session.
 
@@ -32,4 +32,4 @@ For a TV currently using stock Google TV without KidsWorld installed, recovery c
 
 If KidsWorld already exists, stop before replacing it unless its original signing key, APKs and private app data have a verified recovery path. Ordinary non-root ADB does not provide a complete private-data backup. Uninstalling would erase its PIN, children, tasks and usage. A new export or a different deployment plan is required before claiming a complete rollback in that case.
 
-The build keeps Kids World's application ID and uses version code 3. Updates need the same signing key. Keep private signing keys, TV settings dumps, account information and network details out of GitHub.
+The build keeps Kids World's application ID and version code 3 so this trial can be replaced by the previous adult-mode APK without uninstalling or erasing its data. Updates need the same signing key. Keep private signing keys, TV settings dumps, account information and network details out of GitHub.

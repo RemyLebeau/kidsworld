@@ -90,6 +90,12 @@ public final class KidsGuard extends AccessibilityService {
         public void onReceive(Context c, Intent i) {
             count();
             screenOn = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+            if (!screenOn) {
+                lock.endAdultMode();
+            } else {
+                setForeground(null);
+                performGlobalAction(GLOBAL_ACTION_HOME);
+            }
             countedAt = SystemClock.elapsedRealtime();
         }
     };
@@ -110,6 +116,7 @@ public final class KidsGuard extends AccessibilityService {
         registerReceiver(screen, f);
         PowerManager power = getSystemService(PowerManager.class);
         screenOn = power == null || power.isInteractive();
+        if (!screenOn) lock.endAdultMode();
         handler.postDelayed(tick, TICK_MS);
         remote = new KidsRemote(this, new KidsRemote.Listener() {
             @Override
