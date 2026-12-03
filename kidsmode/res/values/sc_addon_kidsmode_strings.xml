@@ -5,6 +5,8 @@
     <string name="sc_kids_guard_description">Keeps children in Kids World: blocks the settings key and closes apps that are not allowed. Does not read screen content.</string>
     <string name="sc_parent_title">Parent area</string>
     <string name="sc_adult_mode">Adult mode</string>
+    <string name="sc_adult_configure">Choose apps</string>
+    <string name="sc_adult_empty">Choose which apps to show on your home screen.</string>
     <string name="sc_adult_status">Unrestricted access · Child screen time is paused</string>
     <string name="sc_adult_children">Return to children</string>
     <string name="sc_adult_inputs">Inputs</string>

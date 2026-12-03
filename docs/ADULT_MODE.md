@@ -8,6 +8,12 @@ Home returns to the adult page while the session is unlocked. Standby clears adu
 
 The existing phone control to lock the TV also ends adult access and returns to the locked children's home. Unlocking from the phone clears the child lock and does not start an adult session.
 
+The TV tab of the authenticated web remote includes Open adult mode and Return to children. Blowes TV displays these controls after reloading its page. Opening adult mode through the web remote requires the TV to be awake, and settles the child's current usage interval before unlocking.
+
+The red colour button (Android KEYCODE_PROG_RED) opens the PIN-protected parent menu from either mode or another app. Holding OK for five seconds remains available. The actual colour-key mapping depends on the TV remote firmware.
+
+The adult home uses a dark five-column app grid. Choose apps opens a checkbox list of installed launcher apps. Saving the list controls tile visibility in adult mode. These preferences are separate from child permissions and are retained across standby and app updates.
+
 The child profiles, allowed apps, tasks, rewards, schedules and phone management use their existing implementation. The adult page has no new network service. The existing ten-minute Settings pause remains available in the parent menu.
 
 ## Development checks

@@ -59,6 +59,8 @@ public final class KidsRemote {
         void onOpenSettings();
 
         void onLock();
+
+        default boolean onOpenAdult() { return false; }
     }
 
     /** Name und Icon, wenn die Seite auf den Startbildschirm des Handys gelegt wird. */
@@ -419,6 +421,7 @@ public final class KidsRemote {
         }
         StringBuilder b = new StringBuilder("{");
         field(b, "locked", gate.lockedNow());
+        field(b, "adult", lock.adultMode());
         field(b, "calm", lock.calmMotion());
         b.append("\"devices\":[");
         for (String h : knownDevices()) {
@@ -553,6 +556,13 @@ public final class KidsRemote {
         String a = q.get("a");
         if (a == null) return ctx.getString(R.string.sc_err_action);
         switch (a) {
+            case "adult":
+                if ("0".equals(q.get("v"))) {
+                    if (!lock.endAdultMode()) return ctx.getString(R.string.sc_adult_lock_failed);
+                    listener.onLock();
+                    return null;
+                }
+                return listener.onOpenAdult() ? null : ctx.getString(R.string.sc_adult_unavailable);
             case "lock":
                 boolean locked = "1".equals(q.get("v"));
                 if (locked && !lock.endAdultMode()) return ctx.getString(R.string.sc_adult_lock_failed);

@@ -5,6 +5,8 @@
     <string name="sc_kids_guard_description">Hält Kinder in Kids World: sperrt die Einstellungs-Taste und schließt Apps, die nicht freigegeben sind. Liest keine Bildschirminhalte.</string>
     <string name="sc_parent_title">Elternbereich</string>
     <string name="sc_adult_mode">Erwachsenenmodus</string>
+    <string name="sc_adult_configure">Apps auswählen</string>
+    <string name="sc_adult_empty">Wähle die Apps für deinen Startbildschirm aus.</string>
     <string name="sc_adult_status">Uneingeschränkter Zugriff · Die Medienzeit der Kinder pausiert</string>
     <string name="sc_adult_children">Zurück zu den Kindern</string>
     <string name="sc_adult_inputs">Eingänge</string>

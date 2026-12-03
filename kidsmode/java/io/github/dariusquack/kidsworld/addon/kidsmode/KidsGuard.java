@@ -30,8 +30,11 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 import io.github.dariusquack.kidsworld.HomeApps;
+import io.github.dariusquack.kidsworld.HomeActivity;
 
 /**
  * Der Wächter von Kids World (Bedienungshilfe). Er schluckt die Fernbedienungstasten, die aus der Kinderwelt
@@ -147,6 +150,29 @@ public final class KidsGuard extends AccessibilityService {
                     performGlobalAction(GLOBAL_ACTION_HOME);
                 });
             }
+
+            @Override
+            public boolean onOpenAdult() {
+                FutureTask<Boolean> open = new FutureTask<>(() -> {
+                    if (!screenOn) return false;
+                    // Finish the child's current interval before starting the adult session.
+                    setForeground(null);
+                    if (!lock.startAdultMode()) return false;
+                    startActivity(new Intent(KidsGuard.this, HomeActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+                    return true;
+                });
+                if (!handler.post(open)) return false;
+                try {
+                    return open.get();
+                } catch (InterruptedException interrupted) {
+                    open.cancel(false);
+                    Thread.currentThread().interrupt();
+                    return false;
+                } catch (ExecutionException failed) {
+                    return false;
+                }
+            }
         });
         remote.start();
         settings = KidsLock.settingsPackages(this);
@@ -163,6 +189,14 @@ public final class KidsGuard extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (lock != null && event.getKeyCode() == KeyEvent.KEYCODE_PROG_RED) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                hideMessage();
+                startActivity(new Intent(this, ParentActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            }
+            return true;
+        }
         if (lock == null || lock.adultMode() || lock.guardPaused()) return false;
         if (BLOCKED_KEYS.contains(event.getKeyCode())) return true;
         return atHome && gate.fullBlock() && !FREE_KEYS.contains(event.getKeyCode());

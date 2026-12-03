@@ -1,17 +1,20 @@
 package io.github.dariusquack.kidsworld;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,6 +30,8 @@ import com.gathin.tvhome.R;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -38,7 +43,10 @@ public final class AdultActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<AppEntry> apps = new ArrayList<>();
+    private final List<AppEntry> allApps = new ArrayList<>();
     private KidsLock lock;
+    private SharedPreferences homePreferences;
+    private TextView empty;
     private RecyclerView grid;
     private AppAdapter adapter;
     private boolean packagesRegistered;
@@ -56,6 +64,7 @@ public final class AdultActivity extends Activity {
         super.onCreate(state);
         KidsLanguage.apply(this);
         lock = new KidsLock(this);
+        homePreferences = getSharedPreferences("adult_home", MODE_PRIVATE);
         if (!lock.adultMode()) {
             returnToHome();
             return;
@@ -63,32 +72,39 @@ public final class AdultActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(32), dp(24), dp(32), dp(16));
-        root.setBackgroundColor(0xFF14122B);
-        root.addView(label(getString(R.string.sc_adult_mode), 30));
-        TextView status = label(getString(R.string.sc_adult_status), 16);
-        status.setTextColor(0xFFBEBBD2);
-        status.setPadding(0, dp(4), 0, dp(16));
-        root.addView(status);
+        root.setPadding(dp(40), dp(28), dp(40), dp(20));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF131720, 0xFF07090D}));
 
         LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = label(getString(R.string.sc_adult_mode), 24);
+        actions.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         actions.addView(button(R.string.sc_adult_children, () -> {
             if (lock.endAdultMode()) returnToHome();
             else Toast.makeText(this, R.string.sc_adult_lock_failed, Toast.LENGTH_LONG).show();
         }));
         actions.addView(button(R.string.sc_adult_inputs, this::openInputs));
         actions.addView(button(R.string.sc_adult_settings, () -> HomeApps.openSettings(this)));
+        actions.addView(button(R.string.sc_adult_configure, this::chooseApps));
         root.addView(actions);
 
+        empty = label(getString(R.string.sc_adult_empty), 18);
+        empty.setPadding(0, dp(40), 0, 0);
+        empty.setTextColor(0xFFADB3C0);
+        empty.setVisibility(View.GONE);
+        root.addView(empty);
+
         grid = new RecyclerView(this);
-        grid.setLayoutManager(new GridLayoutManager(this, 4));
+        grid.setLayoutManager(new GridLayoutManager(this, 5));
         grid.setClipToPadding(false);
-        grid.setPadding(0, dp(16), 0, 0);
+        grid.setClipChildren(false);
+        grid.setPadding(0, dp(24), 0, dp(8));
         adapter = new AppAdapter();
         grid.setAdapter(adapter);
         root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
-        actions.getChildAt(0).requestFocus();
+        actions.getChildAt(1).requestFocus();
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -127,9 +143,11 @@ public final class AdultActivity extends Activity {
                 List<AppEntry> loaded = AppRepository.load(getApplicationContext(), true);
                 main.post(() -> {
                     if (isDestroyed() || generation != loadGeneration) return;
-                    apps.clear();
-                    apps.addAll(loaded);
-                    adapter.notifyDataSetChanged();
+                    boolean firstLoad = allApps.isEmpty();
+                    allApps.clear();
+                    allApps.addAll(loaded);
+                    applyVisibility();
+                    if (firstLoad && !apps.isEmpty()) grid.post(() -> grid.requestFocus());
                 });
             } catch (RuntimeException failure) {
                 main.post(() -> {
@@ -138,6 +156,39 @@ public final class AdultActivity extends Activity {
                 });
             }
         });
+    }
+
+    private void applyVisibility() {
+        Set<String> hidden = homePreferences.getStringSet("hidden_apps", java.util.Collections.emptySet());
+        apps.clear();
+        for (AppEntry app : allApps) {
+            if (!hidden.contains(app.pkg)) apps.add(app);
+        }
+        adapter.notifyDataSetChanged();
+        empty.setVisibility(apps.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void chooseApps() {
+        List<AppEntry> choices = new ArrayList<>(allApps);
+        Set<String> hidden = new HashSet<>(homePreferences.getStringSet("hidden_apps",
+                java.util.Collections.emptySet()));
+        CharSequence[] labels = new CharSequence[choices.size()];
+        boolean[] selected = new boolean[choices.size()];
+        for (int i = 0; i < choices.size(); i++) {
+            labels[i] = choices.get(i).label;
+            selected[i] = !hidden.contains(choices.get(i).pkg);
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.sc_adult_configure)
+                .setMultiChoiceItems(labels, selected, (dialog, position, checked) -> {
+                    String pkg = choices.get(position).pkg;
+                    if (checked) hidden.remove(pkg);
+                    else hidden.add(pkg);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    homePreferences.edit().putStringSet("hidden_apps", new HashSet<>(hidden)).apply();
+                    applyVisibility();
+                }).show();
     }
 
     private TextView label(String text, int size) {
@@ -150,15 +201,15 @@ public final class AdultActivity extends Activity {
     }
 
     private TextView button(int title, Runnable action) {
-        TextView button = label(getString(title), 18);
+        TextView button = label(getString(title), 14);
         button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(18), 0, dp(18), 0);
+        button.setPadding(dp(14), 0, dp(14), 0);
         button.setFocusable(true);
         button.setBackground(focusBackground());
         button.setOnClickListener(view -> action.run());
         LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48));
-        layout.setMarginEnd(dp(12));
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+        layout.setMarginStart(dp(8));
         button.setLayoutParams(layout);
         return button;
     }
@@ -166,13 +217,13 @@ public final class AdultActivity extends Activity {
     private StateListDrawable focusBackground() {
         StateListDrawable background = new StateListDrawable();
         GradientDrawable focused = new GradientDrawable();
-        focused.setColor(0xFF6C4FC4);
-        focused.setCornerRadius(dp(12));
-        focused.setStroke(dp(2), Color.WHITE);
+        focused.setColor(0xFF303744);
+        focused.setCornerRadius(dp(10));
+        focused.setStroke(dp(1), 0xFFE5EAF2);
         background.addState(new int[]{android.R.attr.state_focused}, focused);
         GradientDrawable normal = new GradientDrawable();
-        normal.setColor(0xFF28253F);
-        normal.setCornerRadius(dp(12));
+        normal.setColor(0xFF181D26);
+        normal.setCornerRadius(dp(10));
         background.addState(new int[]{}, normal);
         return background;
     }
@@ -200,20 +251,34 @@ public final class AdultActivity extends Activity {
         public AppHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LinearLayout tile = new LinearLayout(AdultActivity.this);
             tile.setOrientation(LinearLayout.VERTICAL);
-            tile.setPadding(dp(10), dp(10), dp(10), dp(8));
+            tile.setPadding(dp(5), dp(5), dp(5), dp(8));
             tile.setFocusable(true);
             tile.setBackground(focusBackground());
             RecyclerView.LayoutParams layout = new RecyclerView.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(150));
-            layout.setMargins(dp(4), dp(4), dp(4), dp(4));
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(128));
+            layout.setMargins(dp(5), dp(6), dp(5), dp(6));
             tile.setLayoutParams(layout);
             ImageView image = new ImageView(AdultActivity.this);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            GradientDrawable imageBackground = new GradientDrawable();
+            imageBackground.setColor(0xFF10131A);
+            imageBackground.setCornerRadius(dp(7));
+            image.setBackground(imageBackground);
+            image.setClipToOutline(true);
             tile.addView(image, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-            TextView title = label("", 17);
+            TextView title = label("", 14);
             title.setGravity(Gravity.CENTER);
-            title.setMaxLines(2);
+            title.setPadding(dp(2), dp(6), dp(2), 0);
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            title.setTextColor(0xFFB4BDCD);
             tile.addView(title);
+            tile.setOnFocusChangeListener((view, focused) -> {
+                float scale = focused ? 1.035f : 1f;
+                view.animate().scaleX(scale).scaleY(scale).setDuration(120).start();
+                view.setElevation(focused ? dp(8) : 0);
+                title.setTextColor(focused ? Color.WHITE : 0xFFB4BDCD);
+            });
             return new AppHolder(tile, image, title);
         }
 
