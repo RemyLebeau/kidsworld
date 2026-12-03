@@ -119,7 +119,11 @@ public final class AdultActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!lock.adultMode()) returnToHome();
+        if (!lock.adultMode()) {
+            returnToHome();
+            return;
+        }
+        if (adapter != null) applyVisibility();
     }
 
     private void returnToHome() {
@@ -161,7 +165,7 @@ public final class AdultActivity extends Activity {
     private void applyVisibility() {
         Set<String> hidden = homePreferences.getStringSet("hidden_apps", java.util.Collections.emptySet());
         apps.clear();
-        for (AppEntry app : allApps) {
+        for (AppEntry app : HomeApps.recentFirst(this, allApps)) {
             if (!hidden.contains(app.pkg)) apps.add(app);
         }
         adapter.notifyDataSetChanged();

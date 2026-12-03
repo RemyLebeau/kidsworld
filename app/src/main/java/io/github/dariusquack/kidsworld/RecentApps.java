@@ -7,8 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Welche Apps über Kids World zuletzt geöffnet wurden, neueste zuerst. Nur lokal, ohne Berechtigung:
- * eine App, die anders gestartet wurde (z. B. Netflix-Taste der Fernbedienung), taucht hier nicht auf.
+ * Local recent-app order, updated by launcher launches and adult foreground tracking.
  */
 public final class RecentApps {
     private static final String PREFS = "sc_recent";
@@ -17,7 +16,7 @@ public final class RecentApps {
 
     private RecentApps() {}
 
-    static void record(Context ctx, String pkg) {
+    public static void record(Context ctx, String pkg) {
         SharedPreferences p = prefs(ctx);
         List<String> order = RecentOrder.push(RecentOrder.parse(p.getString(KEY, "")), pkg, MAX);
         p.edit().putString(KEY, RecentOrder.join(order)).putLong("t:" + pkg, System.currentTimeMillis()).apply();

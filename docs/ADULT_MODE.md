@@ -14,6 +14,8 @@ The red colour button (Android KEYCODE_PROG_RED) opens the PIN-protected parent 
 
 The adult home uses a dark five-column app grid. Choose apps opens a checkbox list of installed launcher apps. Saving the list controls tile visibility in adult mode. These preferences are separate from child permissions and are retained across standby and app updates.
 
+Visible apps are reordered when adult home resumes, with the most recently used apps first. The existing local recent-app store tracks the latest eight apps. Adult foreground activity changes also record usage, including apps opened through remote shortcut keys. Other visible apps retain alphabetical order.
+
 The child profiles, allowed apps, tasks, rewards, schedules and phone management use their existing implementation. The adult page has no new network service. The existing ten-minute Settings pause remains available in the parent menu.
 
 ## Development checks

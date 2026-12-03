@@ -35,6 +35,7 @@ import java.util.concurrent.FutureTask;
 
 import io.github.dariusquack.kidsworld.HomeApps;
 import io.github.dariusquack.kidsworld.HomeActivity;
+import io.github.dariusquack.kidsworld.RecentApps;
 
 /**
  * Der Wächter von Kids World (Bedienungshilfe). Er schluckt die Fernbedienungstasten, die aus der Kinderwelt
@@ -83,6 +84,7 @@ public final class KidsGuard extends AccessibilityService {
     private final Runnable tick = this::tick;
     /** Die freigegebene App, die gerade läuft; null auf der Kinder-Startseite. */
     private String foreground;
+    private String adultForeground;
     private long countedAt;
     private boolean screenOn = true;
     /** Das Kind, dem die laufende App gerade Zeit kostet; bleibt bis zur Abrechnung fest. */
@@ -266,6 +268,7 @@ public final class KidsGuard extends AccessibilityService {
         if (pkgCs == null || clsCs == null) return;
         String pkg = pkgCs.toString();
         if (pkg.equals(getPackageName())) {
+            adultForeground = null;
             atHome = clsCs.toString().endsWith("HomeActivity");
             setForeground(null);
             return;
@@ -274,6 +277,10 @@ public final class KidsGuard extends AccessibilityService {
         if (HELPERS.contains(pkg) || isKeyboard(pkg)) return;
         if (lock.adultMode()) {
             setForeground(null);
+            if (isActivity(pkg, clsCs.toString()) && !pkg.equals(adultForeground)) {
+                RecentApps.record(this, pkg);
+                adultForeground = pkg;
+            }
             return;
         }
         if (lock.guardPaused()) return;
