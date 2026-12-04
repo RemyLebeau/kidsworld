@@ -1,156 +1,89 @@
-# Kids World
+# KidsWorld — Adult Mode Fork
 
-## Adult-mode fork
+A family TV launcher with a restricted children's home and a PIN-protected adult home.
 
-This personal fork adds a PIN-protected adult home alongside the original children's launcher.
-The current fork release is **1.1.0-adult.7**, on the `adult-mode` branch.
-Download the APK from [Releases](https://github.com/RemyLebeau/kidsworld/releases).
+This is **RemyLebeau's independent fork** of [KidsWorld by Dariusquack1989](https://github.com/Dariusquack1989/kidsworld). It adds adult viewing and home customisation while retaining KidsWorld's children's worlds, app allowances, tasks and screen-time tools. It is not an official upstream release.
 
-- Adult app grid with recent-use ordering, app visibility choices, Inputs and Settings.
-- Manually configured favourite-show carousel with a companion web editor.
-- Grouped parent menu and a numeric PIN keypad operated by rows: Up/Down chooses a row;
-  Left/OK/Right enters its first/middle/last digit without highlighting that digit.
-- Adult access ends on standby/restart or Return to children; children's restrictions remain separate.
-- Responsive parent web remote with TV, Children, Favourites and Settings sections.
+**Current preview:** [1.1.0-adult.7 — download APK](https://github.com/RemyLebeau/kidsworld/releases/tag/v1.1.0-adult.7) · **Default branch:** `adult-mode`
 
-See the [adult-mode guide](docs/ADULT_MODE.md), [build instructions](docs/BUILD_FORK.md),
-[release notes](docs/releases/v1.1.0-adult.7.md) and [changelog](CHANGELOG.md).
-This is a personal sideloaded release, not an official upstream release or a system security boundary.
-The screenshots below describe the original children's UI; parent/adult screens have since changed.
+[Usage guide](docs/ADULT_MODE.md) · [Build/signing](docs/BUILD_FORK.md) · [Changelog](CHANGELOG.md) · [Release notes and known limits](docs/releases/v1.1.0-adult.7.md)
 
-A home screen for Android TV made for children, built on the
-[Clean Your TV](https://github.com/Gathin23/cleanyourtv) launcher. Children see four illustrated worlds with a mascot
-and only the apps a parent allowed. Homework earns extra screen time: a child reports a task on the TV, a parent
-confirms it on the phone, and the minutes are added.
+## What this fork adds
 
-![Kids World in motion: worlds, tasks and profiles](media/demo.gif)
-
-The app follows the TV's language: English, or German on a German TV. A parent can also fix the language in the parent area.
-
-Questions and problems: see the [FAQ](docs/FAQ.md).
-
-## Screenshots
-
-| | |
+| Area | Current behaviour |
 |---|---|
-| ![Outer space world](media/home.jpg) | ![Under the sea world](media/world-sea.jpg) |
-| ![Jungle world](media/world-jungle.jpg) | ![Magic world](media/world-magic.jpg) |
-| ![Task list on the TV](media/tasks.jpg) | ![Who is playing today](media/profiles.jpg) |
-| ![PIN entry](media/parent-pin.jpg) | ![Parent area](media/parent.jpg) |
-| ![Turning apps on and off](media/parent-apps.jpg) | ![Phone page: tasks](media/phone-tasks.jpg) |
-| ![Phone page: task catalogue](media/phone-catalog.jpg) | ![Phone page: week plan](media/phone-week.jpg) |
-| ![Phone page: one day](media/phone-day.jpg) | ![Phone page: paired devices](media/phone-devices.jpg) |
+| **Adult home** | Dark, remote-friendly app grid with recent-use ordering, app visibility choices, Inputs and system Settings. Adult viewing is separate from children's screen-time accounts. |
+| **Favourite shows** | A manually configured artwork carousel. Browse with Left/Right; press OK to open the show's link in its streaming app. Add, edit, reorder or remove shows from the TV or web remote. |
+| **Parent tools** | A grouped overview for Watch as adult, Children, Approvals, Settings and Connect your phone. Child app policy uses explicit controls, with confirmation before deleting a profile or removing paired phones. |
+| **Numeric PIN entry** | Select an entire row with Up/Down, then use Left/OK/Right to enter its first/middle/last digit. Only masked progress dots change; the chosen digit is not highlighted. Existing PINs still work. |
+| **Web remote** | Responsive TV, Children, Favourites and Settings sections, including adult-mode switching, favourite-show editing and the existing child-management tools. |
+| **Relocking** | Return to children ends adult access. The launcher also clears adult access on standby and reboot; hardware behaviour depends on the TV receiving the relevant events. |
 
-The GIF and the world and task pictures come from a waipu tv stick. The parent area, profile and phone pictures come from the emulator with sample data. Child names and the network address are blurred.
+The five initial favourite examples are Elementary, LEGO Masters, Spicks and Specks, Stuff the British Stole, and Portrait Artist of the Year Australia. They can all be changed or removed. **Favourites are shortcuts, not a Continue watching feed:** the launcher does not read streaming accounts or watch history, and an app may show its profile chooser before opening a show.
 
-## What it does
+## Current web interface
 
-- Child profiles, each with its own allowed apps and favourites.
-- A week plan per child: base time, TV start and end, extra time and screen-free days for each weekday, with a parent PIN.
-- A catalogue of 40 tasks in four categories, plus your own. Tasks can be once, daily, on chosen weekdays, weekly or
-  when needed, and earn extra minutes after parent confirmation. Each period gives one credit, and the daily maximum is
-  never exceeded.
-- Apps that count against screen time, or apps a parent marks as free.
-- A web page for the parent's phone on the home network (port 8686): confirm tasks, change time, see usage, send a
-  message to the TV. A phone pairs once with a code shown on the TV, and parents can see, rename and remove each device.
+These are previews of this fork's web interface using **local example data**, captured at desktop and phone widths. They are not screenshots of the native TV home or the phone wrapper's toolbar. The inherited upstream parent/PIN screenshots are intentionally not used to illustrate the redesigned fork.
 
-## Requirements
+![Current favourites management in the desktop web remote](media/fork/web-remote-desktop.jpg)
 
-- Android TV 8.0 or newer (API 26). Tested only on the devices listed under "Tested on".
-- ADB access to the TV for the first setup.
-- To build: JDK 17 and the Android SDK with platform 34.
-- For the phone page: TV and phone on the same network.
+<details>
+<summary>Phone layout and show editor</summary>
 
-## Project structure
+<img src="media/fork/web-remote-phone.jpg" alt="Current phone-width favourites list with example shows" width="320">
+<img src="media/fork/show-editor-phone.jpg" alt="Current phone-width show editor with an app selector and named artwork choices" width="320">
 
-| Folder | What is in it |
-|---|---|
-| `app/` | The Android app and the code of the Clean Your TV launcher it is built on |
-| `theme/` | The children's interface, pictures and fonts |
-| `kidsmode/` | Rules, guard, parent area, database and the phone page |
-| `media/` | Pictures for this page |
-| `docs/` | [FAQ](docs/FAQ.md) and the [test sheet for the remote](docs/REMOTE_TEST.md) |
+</details>
 
-## Build
+## Everyday use
+
+1. On the children's home, hold OK for five seconds to open the parent PIN screen. A red colour button is an alternative on remotes that send Android `KEYCODE_PROG_RED`.
+2. Enter the numeric PIN using the row keypad, then choose **Watch as adult**.
+3. Use **Customise** on adult home to choose apps, edit favourite shows or open TV settings. Adult tile visibility does not change children's permissions.
+4. Choose **Return to children** when finished.
+
+For phone control, open `http://<TV-IP>:8686/` on the same trusted home network. Sign in with the parent PIN; a new phone also needs the one-time pairing code displayed on the TV. A browser or an existing WebView wrapper can display this page. No separate phone app is required, and the personal Blowes TV wrapper is not part of this repository's release assets.
+
+The parent overview has **Connect your phone** instructions. PIN row mappings, child management, session behaviour and rollback are documented in the [usage guide](docs/ADULT_MODE.md).
+
+## Requirements and installation
+
+- Android TV / Google TV, minimum Android 8.0 (API 26); compatibility is device-dependent.
+- ADB access for sideloading and initial launcher/guard setup.
+- TV and phone on the same trusted network for web management.
+- For source builds: JDK 17 and Android SDK platform/build-tools 34, using the included Gradle wrapper.
+
+Download the APK and checksum from the [preview release](https://github.com/RemyLebeau/kidsworld/releases/tag/v1.1.0-adult.7). Before replacing an existing launcher, read the [setup and rollback guidance](docs/ADULT_MODE.md#deployment-and-rollback) and [signing notes](docs/BUILD_FORK.md#signing-and-versioning). The fork uses the existing KidsWorld package ID; updating without data loss requires a matching signing key. Uninstalling or clearing data erases the PIN, profiles, tasks and usage.
+
+To build:
 
 ```sh
-./gradlew testDebugUnitTest assembleRelease
+./gradlew assembleRelease
 ```
 
-The APK is `app/build/outputs/apk/release/app-release.apk`. The repository holds no APK and no signing key. Gradle signs
-the build with your own local debug key, so an update must come from the same machine. For anything you pass on to
-other people, set up your own release key.
+On Windows, use `gradlew.bat`. Output: `app/build/outputs/apk/release/app-release.apk`. The private key used for the published personal APK is not committed; a fresh local build is not automatically signed with that same key.
 
-## Install
+## Validation and limits
 
-```sh
-adb connect <tv ip>:5555
-adb install -r app/build/outputs/apk/release/app-release.apk
-adb shell cmd package set-home-activity io.github.dariusquack.kidsworld/io.github.dariusquack.kidsworld.HomeActivity
-adb shell settings put secure enabled_accessibility_services io.github.dariusquack.kidsworld/io.github.dariusquack.kidsworld.addon.kidsmode.KidsGuard
-adb shell settings put secure accessibility_enabled 1
-```
+This is a **personal preview**, not a broadly certified TV launcher.
 
-The accessibility line replaces the list of enabled services. Check the list first with
-`adb shell settings get secure enabled_accessibility_services`. If it has entries, keep them, separated by `:`.
+- Adult.7 was built and installed on the owner's TCL G08 Smart TV Pro running Android 14. Release assembly/lint, the installed version and guard binding were checked.
+- Earlier adult-mode versions received manual checks of Home routing, PIN persistence and restart relocking. These are historical checks, not a complete adult.7 regression pass.
+- The current web layout was visually inspected with local fixture data at desktop and 390 × 844. Automated tests were not run for adult.7; the row keypad and redesigned native navigation still need owner/device acceptance testing.
+- Red-key mapping, Inputs, external-app deep links and standby behaviour depend on TV/app firmware. The web remote may be unreachable during standby even when ADB remains reachable.
+- New fork labels are primarily English; complete German localisation remains follow-up work. Upstream device/emulator testing should not be read as validation of this fork's additions.
 
-If the TV keeps its own launcher as Home, Kids World does not become the home screen. On some devices the stock launcher
-must be turned off first, which `pm disable-user` can do where the firmware allows it.
+## Data and security
 
-Hold OK for 5 seconds on the home screen and choose a PIN. The phone address is shown in the parent area. Close network
-ADB when you are done.
+The launcher adds no advertising, telemetry or analytics. Preferences and usage records are stored locally and exposed to authenticated parents through the local web remote. Bundled artwork works offline; configuring a custom HTTPS image causes the TV to contact that image host and cache the image. Streaming apps have their own account/network behaviour.
 
-To remove it, run `adb uninstall io.github.dariusquack.kidsworld`. This deletes the PIN, tasks and time accounts.
+KidsGuard is an Android accessibility service that observes foreground app changes and filters remote keys; it does not read app screen contents. Child restrictions are a practical household barrier, not an operating-system security boundary. These launcher child profiles are separate from Android/Google TV's own user profiles. The web remote uses plain HTTP: use a trusted LAN and do not expose port 8686 to the internet. See [SECURITY.md](SECURITY.md).
 
-## The phone page
+## Credits and project layout
 
-Open `http://<tv ip>:8686` in the phone's browser. To keep it on the home screen, use the browser's menu: "Add to Home
-screen". Browsers install web apps only over HTTPS, so on this plain HTTP page you get a shortcut. Give the TV a fixed
-address in your router, because the shortcut holds the IP address.
+- Original children's launcher: [KidsWorld — Dariusquack1989](https://github.com/Dariusquack1989/kidsworld).
+- Base launcher: [Clean Your TV — Gathin23](https://github.com/Gathin23/cleanyourtv).
+- Code licence: [MIT](LICENSE). Font licences: [Outfit](FONT-LICENSE-OFL.txt) and [Baloo 2](theme/FONT-LICENSE-Baloo2-OFL.txt).
+- Show images belong to their respective broadcasters/rightsholders; the code's MIT licence does not grant rights to them. See [artwork credits](docs/FAVOURITE_ARTWORK.md).
 
-If a phone cannot open the page, for example with `ERR_TOO_MANY_RETRIES`, see the [FAQ](docs/FAQ.md).
-
-## Permissions and background work
-
-| Item | Why |
-|---|---|
-| `INTERNET` | Serves the parent page on the home network, port 8686. In this fork, optional custom favourite artwork is fetched over HTTPS and cached locally. Bundled artwork works offline. |
-| Accessibility service `KidsGuard` | Sees which app is in front, sends the TV home for apps that are off, filters a few remote keys, counts screen time and shows messages. It does not read content inside apps. |
-| `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `ACCESS_FINE_LOCATION`, `WRITE_SECURE_SETTINGS`, `yandex.tv.permission.ACCESS_TV_SOURCE` | Inherited from the base launcher. `WRITE_SECURE_SETTINGS` works only if you grant it over ADB, and setup does not need it. |
-| Services inherited from the base launcher | `HomeKeyService`, `InputKeyService`, `GuardRevival` and `ClockDream` are in the manifest. They stay inactive unless you turn them on. |
-
-No launcher accounts, telemetry, ads or analytics. Preferences and usage records stay on the TV and are available to authenticated parents on the local web remote. Custom artwork requests contact the image host you configure. Streaming apps have their own account and network behaviour.
-
-## Limits
-
-- This is a hurdle for children, not a guarantee. Android offers an app like this no system-wide lock.
-- The phone page uses plain HTTP. See [SECURITY.md](SECURITY.md).
-- A force-stop in Android's settings turns the guard off, and turning the setting back on is not enough: it runs again
-  after the next reboot or reinstall. The parent area shows the real state, counted apps no longer start, the home
-  screen asks for a parent, and the log records it once the guard is back. The phone page stops responding meanwhile.
-- Time counts while a counted app is in front, including a paused video.
-- The stick cannot always tell that the TV is off. Without HDMI-CEC it stays awake, the app keeps playing and the time
-  keeps counting when only the TV is switched off.
-- The time window follows the device clock. A clock set back gives no new day. A clock set forward starts a new day, and
-  that day then stays until the real date catches up. Settings stay behind the PIN for that reason.
-- Removing the app deletes all its data.
-
-## Tested on
-
-- waipu tv stick (SEI700WP), Android 11: installation, cold start, remote, HDMI, live TV, and the phone page on real
-  phones.
-- Android TV 11 emulator.
-
-For other devices, this [test sheet](docs/REMOTE_TEST.md) lists what to check.
-
-## Version
-
-Fork: **1.1.0-adult.7**, based on upstream 1.1.0. See [CHANGELOG.md](CHANGELOG.md).
-
-## Licence and credits
-
-MIT, see [LICENSE](LICENSE). Base launcher: [Clean Your TV](https://github.com/Gathin23/cleanyourtv) by Gathin, MIT.
-Fonts: SIL Open Font License, see `FONT-LICENSE-OFL.txt` and `theme/FONT-LICENSE-Baloo2-OFL.txt`.
-
-Favourite-show promotional images belong to their respective broadcasters/rightsholders; see
-[artwork credits](docs/FAVOURITE_ARTWORK.md). The code's MIT licence does not grant rights to those images.
+`app/` contains launcher code, `theme/` the children's interface/assets, `kidsmode/` parent controls/guard/web remote, and `docs/` usage and development documentation. Older upstream screenshots remain in `media/` for history; the `media/fork/` previews above describe this fork.
