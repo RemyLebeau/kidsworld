@@ -13,7 +13,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -28,6 +27,8 @@ import java.util.concurrent.Executors;
 
 import io.github.dariusquack.kidsworld.AppEntry;
 import io.github.dariusquack.kidsworld.AdultActivity;
+import io.github.dariusquack.kidsworld.AdultUi;
+import io.github.dariusquack.kidsworld.HomeActivity;
 import io.github.dariusquack.kidsworld.AppRepository;
 import io.github.dariusquack.kidsworld.HomeApps;
 
@@ -51,12 +52,19 @@ public final class ParentActivity extends Activity {
     private Typeface regular, medium;
     /** Position des Sprach-Knopfs im Menü: Er behält den Fokus, damit man weiterschalten kann. */
     private int languageRow;
+    private Runnable backAction;
+    private final java.util.concurrent.ExecutorService appWorker = Executors.newSingleThreadExecutor();
+    private int appGeneration;
 
     // PIN-Eingabe
     private Mode mode;
     private final StringBuilder entered = new StringBuilder();
     private String firstPin;
     private TextView pinTitle, pinDots, pinError;
+    private final LinearLayout[] pinRows = new LinearLayout[4];
+    private int selectedPinRow;
+    private final Set<Integer> pinKeysDown = new java.util.HashSet<>();
+    private final Runnable pinSubmission = this::submitPin;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -76,11 +84,7 @@ public final class ParentActivity extends Activity {
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
         // Das Bild gehört zur Seite, nicht zum Inhalt: Es bleibt stehen, wenn lange Menüs scrollen.
-        page.setBackgroundColor(0xFF14122B);
-        android.graphics.Bitmap back = KidsArt.load(this, "hintergruende/hintergrund_elternbereich.jpg", 1);
-        if (back != null) page.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
-                new android.graphics.drawable.BitmapDrawable(getResources(), back),
-                new android.graphics.drawable.ColorDrawable(0xB314122B)}));
+        page.setBackgroundColor(AdultUi.CANVAS);
         page.addView(root);
         setContentView(page);
         showPin(lock.hasPin() ? Mode.CHECK : Mode.NEW);
@@ -108,6 +112,8 @@ public final class ParentActivity extends Activity {
 
     private void showPin(Mode m) {
         mode = m;
+        handler.removeCallbacks(pinSubmission);
+        root.setPadding(dp(64), dp(24), dp(64), dp(24));
         entered.setLength(0);
         root.removeAllViews();
         root.addView(text(getString(R.string.sc_parent_title), 30, medium, Color.WHITE));
@@ -115,55 +121,94 @@ public final class ParentActivity extends Activity {
                 : m == Mode.NEW ? R.string.sc_parent_pin_new : R.string.sc_parent_pin_repeat), 18, regular, 0xCCFFFFFF);
         pinTitle.setPadding(0, dp(8), 0, 0);
         root.addView(pinTitle);
-        pinDots = text("", 40, medium, Color.WHITE);
+        pinDots = text("", 32, medium, Color.WHITE);
         pinDots.setPadding(0, dp(12), 0, 0);
         root.addView(pinDots);
         pinError = text("", 15, regular, 0xFFFF8A8A);
         root.addView(pinError);
 
-        GridLayout pad = new GridLayout(this);
-        pad.setColumnCount(3);
-        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", ""};
-        for (String k : keys) {
-            TextView b = button(k, 26);
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = dp(96);
-            lp.height = dp(64);
-            lp.setMargins(dp(6), dp(6), dp(6), dp(6));
-            if (k.isEmpty()) {
-                b.setFocusable(false);
-                b.setBackground(null);
-            } else if (k.equals("⌫")) {
-                b.setContentDescription(getString(R.string.sc_parent_delete));
-                b.setOnClickListener(v -> deleteDigit());
-            } else {
-                b.setOnClickListener(v -> addDigit(k.charAt(0)));
-            }
-            pad.addView(b, lp);
+        TextView hint = text("Up / Down chooses a row. Left / OK / Right enters a digit.",
+                16, regular, AdultUi.SECONDARY);
+        hint.setPadding(0, dp(8), 0, dp(8));
+        root.addView(hint);
+        LinearLayout headings = new LinearLayout(this);
+        for (String heading : new String[]{"LEFT", "OK", "RIGHT"}) {
+            headings.addView(text(heading, 14, medium, AdultUi.SECONDARY),
+                    new LinearLayout.LayoutParams(0, dp(24), 1));
         }
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-2, -2);
-        plp.topMargin = dp(12);
-        root.addView(pad, plp);
+        root.addView(headings, new LinearLayout.LayoutParams(dp(432), -2));
+        String[][] keys = {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"Delete", "0", "Clear"}};
+        for (int row = 0; row < keys.length; row++) {
+            LinearLayout strip = new LinearLayout(this);
+            strip.setGravity(Gravity.CENTER_VERTICAL);
+            strip.setFocusable(true);
+            strip.setBackground(AdultUi.surface(this, 8));
+            strip.setContentDescription("Row " + (row + 1) + ": " + String.join(", ", keys[row]));
+            // The entire row is the focus stop. Digits never receive focus, clicks or pressed feedback.
+            strip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            for (String key : keys[row]) {
+                TextView digit = text(key, key.length() == 1 ? 24 : 16, medium, AdultUi.TEXT);
+                digit.setFocusable(false); digit.setClickable(false);
+                digit.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                strip.addView(digit, new LinearLayout.LayoutParams(0, dp(44), 1));
+            }
+            final int position = row;
+            strip.setOnFocusChangeListener((v, focused) -> { if (focused) selectedPinRow = position; });
+            pinRows[row] = strip;
+            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(dp(432), dp(44));
+            layout.topMargin = dp(6);
+            root.addView(strip, layout);
+        }
         updateDots();
-        pad.getChildAt(4).requestFocus();
+        selectedPinRow = 1;
+        pinRows[selectedPinRow].requestFocus();
         long locked = lock.lockedFor();
         if (m == Mode.CHECK && locked > 0) showLocked(locked);
     }
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        // Zifferntasten der Fernbedienung gehen direkt in die PIN.
-        if (mode != null && pinDots != null && pinDots.isAttachedToWindow()) {
-            if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
-                addDigit((char) ('0' + keyCode - KeyEvent.KEYCODE_0));
-                return true;
+    private boolean isPinKey(int key) {
+        return key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN
+                || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT
+                || key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
+                || key == KeyEvent.KEYCODE_NUMPAD_ENTER || key == KeyEvent.KEYCODE_BUTTON_A
+                || key == KeyEvent.KEYCODE_DEL || (key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9);
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        int key = event.getKeyCode();
+        // Consume the matching key-up even if the final digit has already opened the parent menu.
+        if (event.getAction() == KeyEvent.ACTION_UP && pinKeysDown.remove(key)) return true;
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0
+                && pinKeysDown.contains(key)) return true;
+        if (mode != null && pinDots != null && pinDots.isAttachedToWindow() && isPinKey(key)) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                pinKeysDown.add(key);
+                if (event.getRepeatCount() == 0) {
+                    onUserInteraction();
+                    enterPinKey(key);
+                }
             }
-            if (keyCode == KeyEvent.KEYCODE_DEL) {
-                deleteDigit();
-                return true;
-            }
+            return true;
         }
-        return super.onKeyDown(keyCode, event);
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void enterPinKey(int key) {
+        if (key == KeyEvent.KEYCODE_DEL) { deleteDigit(); return; }
+        if (entered.length() >= PinHash.LENGTH) return;
+        if (key >= KeyEvent.KEYCODE_0 && key <= KeyEvent.KEYCODE_9) {
+            addDigit((char) ('0' + key - KeyEvent.KEYCODE_0)); return;
+        }
+        if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
+            selectedPinRow = Math.max(0, Math.min(3, selectedPinRow + (key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1)));
+            pinRows[selectedPinRow].requestFocus(); return;
+        }
+        int column = key == KeyEvent.KEYCODE_DPAD_LEFT ? 0 : key == KeyEvent.KEYCODE_DPAD_RIGHT ? 2 : 1;
+        if (selectedPinRow == 3) {
+            if (column == 0) deleteDigit();
+            else if (column == 1) addDigit('0');
+            else { handler.removeCallbacks(pinSubmission); entered.setLength(0); pinError.setText(""); updateDots(); }
+        } else addDigit((char) ('1' + selectedPinRow * 3 + column));
     }
 
     private void addDigit(char c) {
@@ -171,10 +216,11 @@ public final class ParentActivity extends Activity {
         entered.append(c);
         pinError.setText("");
         updateDots();
-        if (entered.length() == PinHash.LENGTH) handler.postDelayed(this::submitPin, 150);
+        if (entered.length() == PinHash.LENGTH) handler.postDelayed(pinSubmission, 150);
     }
 
     private void deleteDigit() {
+        handler.removeCallbacks(pinSubmission);
         if (entered.length() > 0) entered.setLength(entered.length() - 1);
         updateDots();
     }
@@ -183,9 +229,11 @@ public final class ParentActivity extends Activity {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < PinHash.LENGTH; i++) s.append(i < entered.length() ? "●" : "○").append(i < 3 ? "  " : "");
         pinDots.setText(s);
+        pinDots.setContentDescription(entered.length() + " of " + PinHash.LENGTH + " digits entered");
     }
 
     private void submitPin() {
+        if (mode == null || entered.length() != PinHash.LENGTH) return;
         String pin = entered.toString();
         entered.setLength(0);
         switch (mode) {
@@ -228,58 +276,96 @@ public final class ParentActivity extends Activity {
 
     private void showMenu() {
         mode = null;
+        backAction = this::finish;
+        appGeneration++;
         root.removeAllViews();
-        root.addView(text(getString(R.string.sc_parent_title), 30, medium, Color.WHITE));
+        root.addView(text("Parents", 30, medium, AdultUi.TEXT));
         boolean guard = KidsGuard.running();
-        TextView status = text(getString(guard ? R.string.sc_parent_guard_on : R.string.sc_parent_guard_off), 15,
-                regular, guard ? 0xFF7CF5B0 : 0xFFFFB37A);
-        status.setPadding(0, dp(6), 0, dp(4));
+        TextView status = text(guard ? "Child protection active" : "Child protection unavailable", 16,
+                regular, guard ? 0xFF8CDCB0 : 0xFFFFB4AB);
+        status.setPadding(0, dp(8), 0, dp(20));
         root.addView(status);
-        String address = guard ? KidsRemote.address() : null;
-        TextView phone = text(address != null ? getString(R.string.sc_parent_phone, address)
-                : getString(R.string.sc_parent_phone_off), 15, regular, 0xCCFFFFFF);
-        phone.setPadding(0, 0, 0, dp(14));
-        root.addView(phone);
-
-        int waiting = db.waiting().size();
-        View first = addButton(getString(R.string.sc_parent_pending, waiting), v -> showPending());
-        menuButton(R.string.sc_adult_mode, v -> {
+        View first = addButton("Watch as adult", v -> {
             if (!lock.startAdultMode()) {
-                Toast.makeText(this, R.string.sc_adult_unavailable, Toast.LENGTH_LONG).show();
-                return;
+                Toast.makeText(this, R.string.sc_adult_unavailable, Toast.LENGTH_LONG).show(); return;
             }
-            startActivity(new Intent(this, AdultActivity.class));
+            startActivity(new Intent(this, AdultActivity.class)); finish();
+        });
+        addButton("Children", v -> showChildren());
+        addButton("Approvals (" + db.waiting().size() + ")", v -> showPending());
+        addButton("Settings", v -> showParentSettings());
+        addButton("Connect your phone", v -> showPhone());
+        addButton("Return to children", v -> {
+            if (!lock.endAdultMode()) {
+                Toast.makeText(this, R.string.sc_adult_lock_failed, Toast.LENGTH_LONG).show(); return;
+            }
+            startActivity(new Intent(this, HomeActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             finish();
         });
-        menuButton(R.string.sc_parent_menu_apps, v -> showAppChildren());
-        menuButton(R.string.sc_parent_children, v -> showChildren());
+        first.requestFocus();
+    }
+
+    private void showParentSettings() {
+        backAction = this::showMenu;
+        appGeneration++;
+        root.removeAllViews();
+        root.addView(text("Parent settings", 28, medium, AdultUi.TEXT));
+        View first = addButton("Child app access", v -> showAppChildren());
         menuButton(lock.calmMotion() ? R.string.sc_parent_calm_on : R.string.sc_parent_calm_off, v -> {
-            lock.setCalmMotion(!lock.calmMotion());
-            showMenu();
+            lock.setCalmMotion(!lock.calmMotion()); showParentSettings();
+            root.getChildAt(2).requestFocus();
         });
         String language = lock.language();
         View languageButton = menuButton(KidsLanguage.GERMAN.equals(language) ? R.string.sc_parent_lang_de
                 : KidsLanguage.ENGLISH.equals(language) ? R.string.sc_parent_lang_en : R.string.sc_parent_lang_auto, v -> {
-            lock.setLanguage(KidsLanguage.next(lock.language()));
-            KidsLanguage.apply(this);
-            showMenu();
-            root.getChildAt(languageRow).requestFocus();
+            lock.setLanguage(KidsLanguage.next(lock.language())); KidsLanguage.apply(this);
+            showParentSettings(); root.getChildAt(languageRow).requestFocus();
         });
         languageRow = root.indexOfChild(languageButton);
-        menuButton(R.string.sc_parent_settings, v -> {
-            lock.pauseGuard();
-            HomeApps.openSettings(this);
-        });
+        menuButton(R.string.sc_parent_settings, v -> { lock.pauseGuard(); HomeApps.openSettings(this); });
         menuButton(R.string.sc_parent_change_pin, v -> showPin(Mode.NEW));
-        menuButton(R.string.sc_parent_forget_phones, v -> KidsRemote.forgetDevices(this));
-        menuButton(R.string.sc_parent_done, v -> finish());
+        menuButton(R.string.sc_parent_forget_phones, v -> new AlertDialog.Builder(this)
+                .setTitle("Remove all paired phones?")
+                .setMessage("Each phone will need the parent PIN and a new TV pairing code to connect again.")
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Remove phones", (d, w) -> { KidsRemote.forgetDevices(this);
+                    Toast.makeText(this, "Paired phones removed", Toast.LENGTH_SHORT).show(); }).show());
+        addButton("Back", v -> showMenu());
         first.requestFocus();
+    }
+
+    private void showPhone() {
+        backAction = this::showMenu;
+        appGeneration++;
+        root.removeAllViews();
+        root.addView(text("Connect your phone", 28, medium, AdultUi.TEXT));
+        String address = KidsGuard.running() ? KidsRemote.address() : null;
+        TextView help = text(address == null ? "Phone control is unavailable. Check child protection and Wi-Fi."
+                : "Open Blowes TV, or use this address on the same Wi-Fi:\n\n" + address
+                + "\n\nSign in with the parent PIN. A new phone also needs the code shown on this TV.",
+                18, regular, AdultUi.SECONDARY);
+        help.setPadding(dp(24), dp(24), dp(24), dp(24));
+        root.addView(help, new LinearLayout.LayoutParams(dp(620), -2));
+        addButton("Back", v -> showMenu()).requestFocus();
+    }
+
+    @Override public void onBackPressed() {
+        if (mode != null) { finish(); return; }
+        if (backAction != null) backAction.run(); else finish();
+    }
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        appGeneration++; appWorker.shutdownNow();
+        super.onDestroy();
     }
 
     private View menuButton(int label, View.OnClickListener click) {
         TextView b = button(getString(label), 20);
         b.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(520), dp(52));
+        b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        b.setPadding(dp(24), 0, dp(24), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(620), dp(52));
         lp.topMargin = dp(8);
         root.addView(b, lp);
         return b;
@@ -288,6 +374,8 @@ public final class ParentActivity extends Activity {
     // ---------- Bestätigungen ----------
 
     private void showPending() {
+        backAction = this::showMenu;
+        appGeneration++;
         root.removeAllViews();
         root.addView(text(getString(R.string.sc_parent_title_pending), 28, medium, Color.WHITE));
         View first = null;
@@ -311,6 +399,8 @@ public final class ParentActivity extends Activity {
     // ---------- Kinder ----------
 
     private void showChildren() {
+        backAction = this::showMenu;
+        appGeneration++;
         root.removeAllViews();
         root.addView(text(getString(R.string.sc_parent_children), 30, medium, Color.WHITE));
         View first = null;
@@ -325,9 +415,11 @@ public final class ParentActivity extends Activity {
 
     /** Direkter Weg zu den Apps: Bei einem Kind sofort die Liste, sonst erst das Kind wählen. */
     private void showAppChildren() {
+        backAction = this::showParentSettings;
+        appGeneration++;
         List<KidsProfile> kids = profiles.list();
         if (kids.size() == 1) {
-            showApps(kids.get(0).id, this::showMenu);
+            showApps(kids.get(0).id, this::showParentSettings);
             return;
         }
         root.removeAllViews();
@@ -363,6 +455,8 @@ public final class ParentActivity extends Activity {
     }
 
     private void showChild(String id) {
+        backAction = this::showChildren;
+        appGeneration++;
         KidsProfile p = child(id);
         root.removeAllViews();
         ImageView face = new ImageView(this);
@@ -398,9 +492,12 @@ public final class ParentActivity extends Activity {
         });
         if (profiles.list().size() > 1) {
             addButton(getString(R.string.sc_parent_child_delete), v -> {
-                db.deleteTasksOf(p.id);
-                profiles.remove(child(p.id));
-                showChildren();
+                new AlertDialog.Builder(this).setTitle("Delete " + p.name + "?")
+                        .setMessage("This removes the child profile and its tasks. This cannot be undone.")
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton("Delete profile", (dialog, which) -> {
+                            db.deleteTasksOf(p.id); profiles.remove(child(p.id)); showChildren();
+                        }).show();
             });
         }
         addButton(getString(R.string.sc_parent_done), v -> showChildren());
@@ -436,7 +533,9 @@ public final class ParentActivity extends Activity {
     private View addButton(String label, View.OnClickListener click) {
         TextView b = button(label, 18);
         b.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(520), dp(44));
+        b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        b.setPadding(dp(24), 0, dp(24), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(620), dp(52));
         lp.topMargin = dp(6);
         root.addView(b, lp);
         return b;
@@ -445,9 +544,11 @@ public final class ParentActivity extends Activity {
     // ---------- Apps eines Kindes ----------
 
     private void showApps(String id, Runnable back) {
+        backAction = back;
+        appGeneration++;
         root.removeAllViews();
         root.addView(text(child(id).name + ": " + getString(R.string.sc_parent_apps), 30, medium, Color.WHITE));
-        TextView hint = text(getString(R.string.sc_parent_apps_hint3), 15, regular, 0xB3FFFFFF);
+        TextView hint = text("Choose an app to review access, favourites and screen time.", 16, regular, AdultUi.SECONDARY);
         hint.setPadding(0, dp(4), 0, dp(12));
         root.addView(hint);
         ScrollView scroll = new ScrollView(this);
@@ -461,10 +562,11 @@ public final class ParentActivity extends Activity {
         dlp.topMargin = dp(12);
         root.addView(done, dlp);
 
-        Executors.newSingleThreadExecutor().execute(() -> {
+        int generation = appGeneration;
+        appWorker.execute(() -> {
             List<AppEntry> apps = AppRepository.load(getApplicationContext());
             runOnUiThread(() -> {
-                if (isFinishing()) return;
+                if (isFinishing() || isDestroyed() || generation != appGeneration) return;
                 Set<String> settings = KidsLock.settingsPackages(this);
                 for (AppEntry a : apps) {
                     if (!settings.contains(a.pkg)) list.addView(appRow(a, id));
@@ -478,7 +580,8 @@ public final class ParentActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(R.drawable.sc_parent_button);
+        row.setBackground(AdultUi.surface(this, 8));
+        AdultUi.buttonSemantics(row);
         row.setPadding(dp(16), dp(8), dp(16), dp(8));
         row.setFocusable(true);
         row.setClickable(true);
@@ -495,35 +598,28 @@ public final class ParentActivity extends Activity {
         Runnable paint = () -> {
             KidsProfile p = child(id);
             boolean f = row.isFocused(), on = p.allowed.contains(app.pkg), fav = p.favorites.contains(app.pkg);
-            name.setTextColor(f ? 0xFF14122B : Color.WHITE);
+            name.setTextColor(AdultUi.TEXT);
             String label = getString(on ? R.string.sc_parent_allowed : R.string.sc_parent_blocked);
             if (fav) label += " · " + getString(R.string.sc_parent_favorite);
             if (p.free.contains(app.pkg)) label += " · " + getString(R.string.sc_parent_free);
             state.setText(label);
-            state.setTextColor(on ? (f ? 0xFF0E8A4F : 0xFF7CF5B0) : (f ? 0xFFB0413E : 0xFFFF8A8A));
+            state.setTextColor(on ? 0xFF8CDCB0 : 0xFFFFB4AB);
         };
         row.setOnFocusChangeListener((v, f) -> paint.run());
         row.setOnClickListener(v -> {
             KidsProfile p = child(id);
-            if (p.allowed.remove(app.pkg)) p.favorites.remove(app.pkg);
-            else p.allowed.add(app.pkg);
-            profiles.save(p);
-            paint.run();
-        });
-        row.setOnKeyListener((v, code, event) -> {
-            if (code != KeyEvent.KEYCODE_DPAD_RIGHT && code != KeyEvent.KEYCODE_DPAD_LEFT) return false;
-            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-                KidsProfile p = child(id);
-                if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
-                    if (!p.free.remove(app.pkg)) p.free.add(app.pkg);
-                } else if (!p.favorites.remove(app.pkg)) {
-                    p.favorites.add(app.pkg);
-                    p.allowed.add(app.pkg);
-                }
-                profiles.save(p);
-                paint.run();
-            }
-            return true;
+            boolean[] selected = {p.allowed.contains(app.pkg), p.favorites.contains(app.pkg), !p.free.contains(app.pkg)};
+            new AlertDialog.Builder(this).setTitle(app.label)
+                    .setMultiChoiceItems(new String[]{"Allowed for this child", "Favourite in child home", "Counts toward screen time"},
+                            selected, (dialog, which, checked) -> selected[which] = checked)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton("Save", (dialog, which) -> {
+                        KidsProfile latest = child(id);
+                        if (selected[0]) latest.allowed.add(app.pkg); else latest.allowed.remove(app.pkg);
+                        if (selected[0] && selected[1]) latest.favorites.add(app.pkg); else latest.favorites.remove(app.pkg);
+                        if (selected[2]) latest.free.remove(app.pkg); else latest.free.add(app.pkg);
+                        profiles.save(latest); paint.run(); row.requestFocus();
+                    }).show();
         });
         paint.run();
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(60));
@@ -546,10 +642,11 @@ public final class ParentActivity extends Activity {
 
     private TextView button(String s, int sp) {
         TextView b = text(s, sp, medium, Color.WHITE);
-        b.setBackgroundResource(R.drawable.sc_parent_button);
+        b.setBackground(AdultUi.surface(this, 8));
+        AdultUi.buttonSemantics(b);
         b.setFocusable(true);
         b.setClickable(true);
-        b.setOnFocusChangeListener((v, f) -> b.setTextColor(f ? 0xFF14122B : Color.WHITE));
+        b.setTextColor(AdultUi.TEXT);
         b.setLayoutParams(new ViewGroup.LayoutParams(-2, -2));
         return b;
     }

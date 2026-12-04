@@ -1,6 +1,22 @@
 # Kids World
 
-This fork adds PIN-protected [adult mode](docs/ADULT_MODE.md) with an unrestricted app page, Inputs and Settings.
+## Adult-mode fork
+
+This personal fork adds a PIN-protected adult home alongside the original children's launcher.
+The current fork release is **1.1.0-adult.7**, on the `adult-mode` branch.
+Download the APK from [Releases](https://github.com/RemyLebeau/kidsworld/releases).
+
+- Adult app grid with recent-use ordering, app visibility choices, Inputs and Settings.
+- Manually configured favourite-show carousel with a companion web editor.
+- Grouped parent menu and a numeric PIN keypad operated by rows: Up/Down chooses a row;
+  Left/OK/Right enters its first/middle/last digit without highlighting that digit.
+- Adult access ends on standby/restart or Return to children; children's restrictions remain separate.
+- Responsive parent web remote with TV, Children, Favourites and Settings sections.
+
+See the [adult-mode guide](docs/ADULT_MODE.md), [build instructions](docs/BUILD_FORK.md),
+[release notes](docs/releases/v1.1.0-adult.7.md) and [changelog](CHANGELOG.md).
+This is a personal sideloaded release, not an official upstream release or a system security boundary.
+The screenshots below describe the original children's UI; parent/adult screens have since changed.
 
 A home screen for Android TV made for children, built on the
 [Clean Your TV](https://github.com/Gathin23/cleanyourtv) launcher. Children see four illustrated worlds with a mascot
@@ -98,12 +114,12 @@ If a phone cannot open the page, for example with `ERR_TOO_MANY_RETRIES`, see th
 
 | Item | Why |
 |---|---|
-| `INTERNET` | Serves the parent page on the home network, port 8686. The code of this project connects to nothing on the internet. |
+| `INTERNET` | Serves the parent page on the home network, port 8686. In this fork, optional custom favourite artwork is fetched over HTTPS and cached locally. Bundled artwork works offline. |
 | Accessibility service `KidsGuard` | Sees which app is in front, sends the TV home for apps that are off, filters a few remote keys, counts screen time and shows messages. It does not read content inside apps. |
 | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `ACCESS_FINE_LOCATION`, `WRITE_SECURE_SETTINGS`, `yandex.tv.permission.ACCESS_TV_SOURCE` | Inherited from the base launcher. `WRITE_SECURE_SETTINGS` works only if you grant it over ADB, and setup does not need it. |
 | Services inherited from the base launcher | `HomeKeyService`, `InputKeyService`, `GuardRevival` and `ClockDream` are in the manifest. They stay inactive unless you turn them on. |
 
-No accounts, telemetry, ads or analytics. Data stays on the TV.
+No launcher accounts, telemetry, ads or analytics. Preferences and usage records stay on the TV and are available to authenticated parents on the local web remote. Custom artwork requests contact the image host you configure. Streaming apps have their own account and network behaviour.
 
 ## Limits
 
@@ -129,9 +145,12 @@ For other devices, this [test sheet](docs/REMOTE_TEST.md) lists what to check.
 
 ## Version
 
-1.1.0, see [CHANGELOG.md](CHANGELOG.md).
+Fork: **1.1.0-adult.7**, based on upstream 1.1.0. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence and credits
 
 MIT, see [LICENSE](LICENSE). Base launcher: [Clean Your TV](https://github.com/Gathin23/cleanyourtv) by Gathin, MIT.
 Fonts: SIL Open Font License, see `FONT-LICENSE-OFL.txt` and `theme/FONT-LICENSE-Baloo2-OFL.txt`.
+
+Favourite-show promotional images belong to their respective broadcasters/rightsholders; see
+[artwork credits](docs/FAVOURITE_ARTWORK.md). The code's MIT licence does not grant rights to those images.

@@ -10,3 +10,10 @@ local.properties
 *.iml
 hs_err_pid*.log
 replay_pid*.log
+
+# Local household audit and deployment records (not public release documentation).
+/UI_UX_DESIGN_AUDIT.md
+/DESIGN_UPDATE.md
+/docs/design-audit/
+/outputs/
+*.patch

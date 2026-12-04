@@ -13,29 +13,30 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kids World">
 <style>
-body{margin:0;background:#14122b;color:#fff;font:16px system-ui,sans-serif}
-main{max-width:560px;margin:0 auto;padding:12px 12px 40px}
-h1{font-size:21px;margin:6px 0 12px}
-h2{font-size:17px;margin:4px 0 8px}
-section{background:#221f42;border-radius:14px;padding:14px;margin-bottom:12px}
-button,select,input,textarea{font:inherit;border-radius:10px;border:0;padding:10px 12px;min-height:44px}
-button{background:#fff;color:#14122b;font-weight:600}
-button.off{background:#3a3660;color:#fff}
-button.danger{background:#ffb37a;color:#14122b}
-input,textarea,select{background:#3a3660;color:#fff;width:100%;box-sizing:border-box;margin:4px 0 8px}
-input[type=checkbox]{width:24px;min-height:24px;margin:0}
-label{display:block;font-size:14px;color:#d9d6ee}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
-.row>span{min-width:0;overflow-wrap:anywhere}
-.check{display:flex;align-items:center;gap:10px;padding:8px 0;color:#fff;font-size:16px}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
-.tabs button{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.tabs img{width:30px;height:30px}
-.days{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}
-.days button{padding:6px 8px;min-width:44px}
-.muted{color:#c9c6e0;font-size:14px;margin:4px 0}
-.err{color:#ff9a9a;min-height:22px;margin:4px 0}
-.count{background:#ffb37a;color:#14122b;border-radius:10px;padding:0 7px;font-size:13px}
+:root{--canvas:#101318;--surface:#1b2028;--raised:#2a313d;--text:#f3f5f8;--secondary:#bbc4d2;--danger:#ffb4ab;--line:#465164;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 56px}h1{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:0 0 20px}h2{font-size:20px;line-height:1.3;margin:0 0 10px;font-weight:600}
+section{background:var(--surface);border:1px solid #ffffff08;border-radius:12px;padding:20px;margin-bottom:16px}
+button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid transparent;padding:10px 14px;min-height:48px}
+button{background:var(--text);color:var(--canvas);font-weight:600;cursor:pointer;transition:background 100ms ease}
+button.off{background:var(--raised);color:var(--text)}button.danger{background:transparent;color:var(--danger);border-color:#ffb4ab50}
+button:hover:not(:disabled){filter:brightness(1.1)}button:active:not(:disabled){filter:brightness(.9)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+input,textarea,select{background:var(--raised);color:var(--text);border-color:var(--line);width:100%;margin:6px 0 16px}input::placeholder,textarea::placeholder{color:#a2adbd}
+input[type=checkbox]{width:24px;height:24px;min-height:24px;margin:0;accent-color:var(--text)}label{display:block;font-size:14px;color:var(--secondary);margin-top:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0}.row>span{min-width:0;overflow-wrap:anywhere}.row>button{flex-shrink:0}
+.check{display:flex;align-items:center;gap:12px;padding:8px 0;color:var(--text);font-size:16px;min-height:44px}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px}.primary-nav{display:flex;flex-direction:column;gap:8px;align-self:start;position:sticky;top:24px}
+.primary-nav button{text-align:left;background:transparent;color:var(--secondary);border-left:3px solid transparent;border-radius:0 8px 8px 0}
+.primary-nav button[aria-current=page]{background:var(--surface);color:var(--text);border-left-color:var(--text)}.content{min-width:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;padding:0}.tabs button{display:flex;align-items:center;gap:8px;white-space:nowrap}.tabs img{width:30px;height:30px}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.days button{padding:10px 12px}.muted{color:var(--secondary);font-size:14px;margin:4px 0 12px;overflow-wrap:anywhere}
+.err{color:var(--danger);min-height:22px;margin:4px 0}.count{background:#2a313d;color:var(--text);border-radius:12px;padding:0 7px;font-size:12px;margin-left:6px}
+#notice{border-left:3px solid #8cdcb0;padding:10px 14px;background:var(--surface);margin:0 0 20px}#notice:empty{display:none}#notice.error{border-color:var(--danger);color:var(--danger)}
+.favourite{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px}.favourite img{width:104px;height:64px;border-radius:8px;object-fit:cover;background:var(--raised)}.favourite h2{font-size:18px;margin:0}.favourite .days{grid-column:1/-1;margin:0}.favourite .muted{margin:4px 0 0}
+#login{max-width:440px;margin:48px auto}details{border-top:1px solid var(--line);margin:16px 0;padding-top:12px}summary{cursor:pointer;min-height:44px;color:var(--secondary)}
+@media(max-width:760px){main{padding:20px 16px 40px}.layout{display:block}.primary-nav{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:24px}.primary-nav button{font-size:14px;padding:10px 4px;text-align:center;border-left:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0}.primary-nav button[aria-current=page]{border-bottom-color:var(--text)}section{padding:16px}.favourite{grid-template-columns:88px minmax(0,1fr);gap:12px}.favourite img{width:88px;height:56px}.days button{font-size:14px}.row{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -49,10 +50,11 @@ label{display:block;font-size:14px;color:#d9d6ee}
 <p class="err" id="err"></p>
 <button id="go">Anmelden</button>
 </section></div>
+<div id="notice" role="status" aria-live="polite"></div>
 <div id="app" hidden></div>
 </main>
 <script>
-var token=null,data=null,current=null,view='confirm',draft='',editing=null;
+var token=null,data=null,current=null,view='tv',draft='',editing=null;
 var lang='%LANG%';
 var EN={"Gekoppelte Geräte":"Paired devices","Unbekanntes Gerät":"Unknown device","dieses Gerät":"this device","gekoppelt ":"paired ","zuletzt ":"last used ","noch nicht wieder angemeldet":"not signed in since the update","Umbenennen":"Rename","Entfernen":"Remove","Name des Geräts":"Device name","Gerät entfernen? Es muss sich neu koppeln.":"Remove device? It will need to pair again.","Einmalig":"Once","Täglich":"Daily","An bestimmten Wochentagen":"On chosen weekdays","Wöchentlich":"Weekly","Bei Bedarf":"When needed","wöchentlich":"weekly","bei Bedarf":"when needed","alle Altersgruppen":"all ages","nicht am Wochenende":"not at weekends","Aus Vorlage":"From catalogue","Deaktivieren":"Turn off","Aktivieren":"Turn on","Zurück":"Back","Nur passende Altersgruppe":"Matching age group only","Alle Altersgruppen":"All age groups","Vorschlag für ":"Suggested for ","Das ist nur eine Empfehlung.":"This is only a recommendation.","Wählen":"Choose","Kategorie":"Category","Für diese Kinder":"For these children","Empfohlene Altersgruppe":"Recommended age group","Wiederholung":"Repeat","Am Wochenende verfügbar":"Available at weekends","Aufgabe aktiv":"Task active","Bitte mindestens ein Kind wählen":"Please choose at least one child","fernsehfrei":"no TV","Grundzeit (Minuten)":"Base time (minutes)","Maximale Zusatzzeit (Minuten)":"Maximum extra time (minutes)","TV an diesem Tag aktiv":"TV allowed on this day","TV-Start":"TV start","TV-Ende":"TV end","Auf andere Tage kopieren":"Copy to other days","Kopieren":"Copy","Medienzeiten":"Screen times","Das Zeitfenster gilt immer, auch wenn noch Minuten übrig sind.":"The time window always applies, even with minutes left.","Schließen":"Close","Ändern":"Change","Auf anderes Kind kopieren":"Copy to another child","Kopiert die Werte einmalig. Spätere Änderungen gelten nur für das jeweilige Kind.":"Copies the values once. Later changes apply only to that child.","Wochenzeiten überschreiben?":"Overwrite weekly times?","gemeldet ":"reported ","Alter (für den Vorschlag der Altersgruppe)":"Age (to suggest an age group)","Schule und Lernen":"School and learning","Zimmer und Ordnung":"Room and tidying","Haushalt und Familienhilfe":"Home and family help","Besondere Aufgaben":"Special tasks","Montag":"Monday","Dienstag":"Tuesday","Mittwoch":"Wednesday","Donnerstag":"Thursday","Freitag":"Friday","Samstag":"Saturday","Sonntag":"Sunday","Eltern-PIN":"Parent PIN","Code vom Fernseher":"Code from the TV","Anmelden":"Sign in","KidsWorld Eltern":"Kids World Parents","Bestätigen":"Confirm","Aufgaben":"Tasks","Medienzeit":"Screen time","Nutzung":"Usage","Kinder":"Children","offen":"to do","wartet auf Bestätigung":"waiting for confirmation","bestätigt":"confirmed","abgelehnt":"rejected","Aufgabe":"Task","Korrektur":"Correction","Übertrag":"Carry-over","Uhr":"Clock","Wächter":"Guard","Keine Verbindung zum TV: TV aus, WLAN weg oder Wächter nicht aktiv. Die Anzeige ist nicht aktuell.":"No connection to the TV: TV off, no Wi-Fi or guard not running. This page is out of date.","Keine Verbindung zum TV. Bitte später prüfen, ob es gespeichert wurde.":"No connection to the TV. Please check later whether it was saved.","Zu viele Versuche. Bitte eine Minute warten.":"Too many attempts. Please wait a minute.","Bitte zuerst am TV eine PIN festlegen.":"Please set a PIN on the TV first.","Falscher Code":"Wrong code","Falsche PIN":"Wrong PIN","Dieses Handy ist neu: Bitte den Code vom Fernseher eingeben.":"This phone is new: please enter the code from the TV.","Keine offenen Bestätigungen.":"Nothing to confirm.","Begründung (freiwillig)":"Reason (optional)","Begründung":"Reason","Begründung: ":"Reason: ","Ablehnen":"Reject","Min.":"min","einmalig":"once","täglich":"daily","Neue Aufgabe":"New task","Noch keine Aufgaben.":"No tasks yet.","heute nicht dran":"not today"," · ohne Bestätigung":" · no confirmation","Bearbeiten":"Edit","Löschen":"Delete","Aufgabe löschen?":"Delete task?","Aufgabe bearbeiten":"Edit task","Neue Aufgabe für ":"New task for ","Beschreibung":"Description","Zusätzliche Minuten":"Extra minutes","Wiederholung (kein Tag gewählt = einmalig)":"Repeat (no day chosen = once)","Gültig bis (leer = unbegrenzt)":"Valid until (empty = no end)","Elternbestätigung nötig":"Parent confirmation needed","Ohne Bestätigung bekommt das Kind die Minuten sofort beim Melden.":"Without confirmation the child gets the minutes as soon as the task is reported.","Speichern":"Save","Abbrechen":"Cancel","Heute":"Today","Verfügbar ":"Available ",", genutzt ":", used ",", noch ":", left ",", heute verdient ":", earned today ","Kein Zeitkonto: Medienzeit ist unbegrenzt. Genutzt: ":"No time account: screen time is unlimited. Used: ","Grundzeit pro Tag (Minuten)":"Base time per day (minutes)","Maximale Zusatzzeit (0 = keine Grenze)":"Maximum extra time (0 = no limit)","Maximale Tageszeit (0 = keine Grenze)":"Maximum daily time (0 = no limit)","Medienzeitkonto":"Screen time account","Zeitkonto ein":"Time account on","Ungenutzte Zusatzminuten mitnehmen":"Carry over unused extra minutes","Mediennutzung erlaubt":"Screen time allowed","Von":"From","Bis":"To","Immer erlaubt":"Always allowed","Minuten, zum Beispiel 15 oder -10":"Minutes, for example 15 or -10","Grund":"Reason","Zeit korrigieren":"Correct time","Das Tagesmaximum gilt auch hier.":"The daily maximum applies here too.","Minuten":"Minutes","Buchen":"Apply","Links: aktiv, deaktiviert, Favorit. Rechts: ob die App Medienzeit kostet.":"Left: on, off, favourite. Right: whether the app uses screen time.","Favorit":"Favourite","aktiv":"on","deaktiviert":"off","kostenlos":"free","zählt":"counts","Letzte 7 Tage":"Last 7 days","Gestern":"Yesterday","Protokoll":"Log","Noch keine Einträge.":"No entries yet.","Kind":"Child","Name speichern":"Save name","Avatar wechseln":"Change avatar","Profil löschen":"Delete profile"," wirklich löschen?":": really delete?","Name des neuen Kindes":"New child's name","Neues Kind":"New child","Anlegen":"Add","an":"on","aus":"off","TV ist gesperrt":"TV is locked","TV ist frei":"TV is unlocked","Entsperren":"Unlock","Jetzt sperren":"Lock now","Zum Beispiel: Essen ist fertig!":"For example: Dinner is ready!","Nachricht":"Message","Nachricht an den TV":"Message to the TV","Senden":"Send","Neue PIN, 4 Ziffern":"New PIN, 4 digits","Neue PIN":"New PIN","Einstellungen":"Settings","Ruhige Animationen":"Calm animations","TV-Einstellungen (10 Minuten ohne Wächter)":"TV settings (10 minutes without guard)","Öffnen":"Open","PIN ändern":"Change PIN","PIN speichern":"Save PIN","Bitte 4 Ziffern eingeben":"Please enter 4 digits","Gekoppelte Handys: ":"Paired phones: ","Alle entfernen":"Remove all","Alle Handys entfernen? Sie müssen sich neu koppeln.":"Remove all phones? They will need to pair again."};
 Object.assign(EN,{'Erwachsenenmodus':'Adult mode','Kindermodus':'Children’s mode','Erwachsenenmodus öffnen':'Open adult mode','Zurück zu den Kindern':'Return to children'});
@@ -62,17 +64,28 @@ var repeats=['Einmalig','Täglich','An bestimmten Wochentagen','Wöchentlich','B
 var dayLong=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 var dayNames=lang=='en'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Mo','Di','Mi','Do','Fr','Sa','So'];
 document.documentElement.lang=lang;document.title=t('KidsWorld Eltern');['hd','lpin','lcode','go'].forEach(function(i){var e=document.getElementById(i);e.textContent=t(e.textContent)});
-var views=[['confirm','Bestätigen'],['tasks','Aufgaben'],['time','Medienzeit'],['usage','Nutzung'],['kids','Kinder'],['tv','TV']];
+var views=[['confirm','Bestätigen'],['tasks','Aufgaben'],['time','Medienzeit'],['usage','Nutzung'],['kids','Kinder'],['tv','TV'],['favourites','Favourites']];
 var statusText={OFFEN:'offen',WARTET:'wartet auf Bestätigung',BESTAETIGT:'bestätigt',ABGELEHNT:'abgelehnt'};
 var kindText={AUFGABE:'Aufgabe',KORREKTUR:'Korrektur',UEBERTRAG:'Übertrag',UHR:'Uhr',WAECHTER:'Wächter'};
 function el(tag,a,c){var e=document.createElement(tag);for(var k in a||{}){if(k=='on')e.onclick=a[k];else if(k=='text')e.textContent=t(a[k]);else if(k=='raw')e.textContent=a[k];else if(k=='placeholder'||k=='aria-label')e.setAttribute(k,t(a[k]));else if(k=='value')e.value=a[k];else if(k=='checked')e.checked=a[k];else e.setAttribute(k,a[k]);}(c||[]).forEach(function(x){if(x)e.appendChild(x)});return e;}
 function form(p){return Object.keys(p||{}).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k])}).join('&');}
 function post(path,params){var h={'Content-Type':'application/x-www-form-urlencoded'};if(token)h['X-Token']=token;
 return fetch(path,{method:'POST',headers:h,body:form(params)}).then(function(r){if(r.status==401&&token){location.reload();}return r.json()});}
+var saving=false;
+function notice(message,error){var e=document.getElementById('notice');e.textContent=message||'';e.className=error?'error':'';}
 var lost=null;
 function net(ok){if(!lost){lost=el('div',{text:'Keine Verbindung zum TV: TV aus, WLAN weg oder Wächter nicht aktiv. Die Anzeige ist nicht aktuell.',style:'position:sticky;top:0;z-index:9;padding:12px;background:#b0413e;color:#fff;font-weight:600;text-align:center'});document.body.insertBefore(lost,document.body.firstChild);}lost.hidden=ok;}
-function act(params){return post('/api/do',params).then(function(d){net(true);if(d.error){alert(d.error);return;}data=d;render();},function(){net(false);alert(t('Keine Verbindung zum TV. Bitte später prüfen, ob es gespeichert wurde.'));});}
-function busy(){var e=document.activeElement;return e&&(e.tagName=='INPUT'||e.tagName=='TEXTAREA');}
+function act(params,done){
+if(saving)return Promise.resolve(false);saving=true;
+var button=document.activeElement,wasDisabled=button&&button.disabled;
+if(button&&button.tagName=='BUTTON')button.disabled=true;
+document.getElementById('app').setAttribute('aria-busy','true');notice('Saving…');
+return post('/api/do',params).then(function(d){net(true);if(d.error){notice(d.error,true);return false;}
+data=d;if(params.a=='task')editing=null;if(done)done();render();notice('Saved');return true;
+},function(){net(false);notice('Could not confirm the change. Your draft is retained. Reconnect and refresh the latest state before trying again.',true);return false;})
+.finally(function(){saving=false;document.getElementById('app').removeAttribute('aria-busy');if(button&&button.isConnected)button.disabled=wasDisabled;});
+}
+function busy(){var e=document.activeElement;return saving||(e&&e.closest('#app'));}
 function refresh(){post('/api/state').then(function(d){net(true);if(d.error)return;var first=!data;data=d;if(!current)current=d.active;if(first||(!editing&&openDay<0&&!busy()))render();},function(){net(false);});}
 function loginError(e){document.getElementById('err').textContent=t(e=='locked'?'Zu viele Versuche. Bitte eine Minute warten.':e=='nopin'?'Bitte zuerst am TV eine PIN festlegen.':e=='code'?'Falscher Code':'Falsche PIN');}
 function enter(t){token=t;document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;refresh();setInterval(refresh,15000);}
@@ -94,12 +107,20 @@ function kid(){return data.children.filter(function(x){return x.id==current})[0]
 function kidTabs(){var tabs=el('div',{'class':'tabs'});
 data.children.forEach(function(c){tabs.appendChild(el('button',{'class':c.id==kid().id?'':'off',on:function(){current=c.id;editing=null;openDay=-1;render();}},[el('img',{src:'/art/avatare/avatar_'+c.avatar+'.png',alt:''}),el('span',{raw:c.name})]));});return tabs;}
 function render(){
-var root=document.getElementById('app');root.textContent='';
-var nav=el('div',{'class':'tabs'});
-views.forEach(function(v){var b=el('button',{'class':view==v[0]?'':'off',on:function(){view=v[0];editing=null;openDay=-1;render();}},[el('span',{text:v[1]})]);
-if(v[0]=='confirm'&&data.pending.length)b.appendChild(el('span',{'class':'count',text:data.pending.length}));nav.appendChild(b);});
-root.appendChild(nav);
-({confirm:vConfirm,tasks:vTasks,time:vTime,usage:vUsage,kids:vKids,tv:vTv})[view](root);
+var root=document.getElementById('app'),oldFocus=document.activeElement,focusKey=oldFocus&&oldFocus.getAttribute('data-focus'),oldId=oldFocus&&oldFocus.id,hadFocus=root.contains(oldFocus),restored=false;
+root.textContent='';
+var shell=el('div',{'class':'layout'}),nav=el('nav',{'class':'primary-nav','aria-label':'Main navigation'}),content=el('div',{'class':'content'});
+var childViews=['confirm','tasks','time','usage','kids'];var group=childViews.indexOf(view)>=0?'children':view;
+[['tv','TV'],['children','Children'],['favourites','Favourites'],['settings','Settings']].forEach(function(v){
+var b=el('button',{'data-focus':'nav-'+v[0],raw:v[1],on:function(){if(editing&&!confirm('Discard unsaved changes?'))return;view=v[0]=='children'?'time':v[0];editing=null;openDay=-1;render();}});
+if(group==v[0])b.setAttribute('aria-current','page');
+if(v[0]=='children'&&data.pending.length)b.appendChild(el('span',{'class':'count','aria-label':data.pending.length+' approvals waiting',raw:data.pending.length}));nav.appendChild(b);});
+shell.appendChild(nav);shell.appendChild(content);root.appendChild(shell);
+if(group=='children'){var tabs=el('nav',{'class':'tabs','aria-label':'Child management'});views.filter(function(v){return childViews.indexOf(v[0])>=0;}).forEach(function(v){var b=el('button',{'class':view==v[0]?'':'off','data-focus':'child-'+v[0],text:v[1],on:function(){if(editing&&!confirm('Discard unsaved changes?'))return;view=v[0];editing=null;openDay=-1;render();}});if(view==v[0])b.setAttribute('aria-current','page');tabs.appendChild(b);});content.appendChild(tabs);}
+({confirm:vConfirm,tasks:vTasks,time:vTime,usage:vUsage,kids:vKids,tv:vTv,favourites:vFavourites,settings:vSettings})[view](content);
+if(oldId){var target=document.getElementById(oldId);if(target){target.focus({preventScroll:true});restored=true;}}
+else if(focusKey){var candidates=root.querySelectorAll('[data-focus]');for(var i=0;i<candidates.length;i++)if(candidates[i].getAttribute('data-focus')==focusKey){var candidate=candidates[i];if(candidate.disabled){var section=candidate.closest('section');candidate=section&&section.querySelector('button:not(:disabled)');}if(candidate){candidate.focus({preventScroll:true});restored=true;}break;}}
+if(hadFocus&&!restored){var heading=content.querySelector('h2')||content.querySelector('button');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}
 }
 function vConfirm(root){
 if(!data.pending.length){root.appendChild(el('section',{},[el('p',{'class':'muted',text:'Keine offenen Bestätigungen.'})]));return;}
@@ -154,12 +175,12 @@ el('label',{'for':'tu',text:'Gültig bis (leer = unbegrenzt)'}),until,
 el('label',{'class':'check'},[on,el('span',{text:'Aufgabe aktiv'})]),
 el('label',{'class':'check'},[conf,el('span',{text:'Elternbestätigung nötig'})]),
 el('p',{'class':'muted',text:'Ohne Bestätigung bekommt das Kind die Minuten sofort beim Melden.'}),
-el('div',{'class':'row'},[el('button',{text:'Speichern',on:function(){if(!f.id&&!picked.length){alert(t('Bitte mindestens ein Kind wählen'));return;}editing=null;act({a:'task',id:f.id?c.id:picked[0],task:f.id,title:title.value,desc:desc.value,minutes:mins.value||0,days:days,rep:rep.value,cat:cat.value,ages:ageMask,weekend:week.checked?1:0,active:on.checked?1:0,until:dateToDay(until.value),confirm:conf.checked?1:0,kids:picked.join(',')});}}),
+el('div',{'class':'row'},[el('button',{text:'Speichern',on:function(){if(!f.id&&!picked.length){alert(t('Bitte mindestens ein Kind wählen'));return;}act({a:'task',id:f.id?c.id:picked[0],task:f.id,title:title.value,desc:desc.value,minutes:mins.value||0,days:days,rep:rep.value,cat:cat.value,ages:ageMask,weekend:week.checked?1:0,active:on.checked?1:0,until:dateToDay(until.value),confirm:conf.checked?1:0,kids:picked.join(',')});}}),
 el('button',{'class':'off',text:'Abbrechen',on:function(){editing=null;render();}})])]));
 }
 function num(id,label,value){return [el('label',{'for':id,text:label}),el('input',{id:id,type:'number',min:'0',max:'1440',value:value})];}
 var openDay=-1,copyMask=0;
-function dayText(d){return d.on?d.base+' '+t('Min.')+' · '+clock(d.from)+'–'+clock(d.to)+' · +'+d.extra:t('fernsehfrei');}
+function dayText(d){return d.on?d.base+' '+t('Min.')+' · '+(d.from==0&&d.to>=1439?'Available all day':clock(d.from)+'–'+clock(d.to))+' · Bonus limit: '+d.extra+' min':t('fernsehfrei');}
 function dayForm(s,c,i){var d=c.week[i];
 var on=el('input',{type:'checkbox',checked:d.on}),base=num('db','Grundzeit (Minuten)',d.base),extra=num('de','Maximale Zusatzzeit (Minuten)',d.extra),from=el('input',{type:'time',id:'df',value:clock(d.from)}),to=el('input',{type:'time',id:'dt',value:clock(d.to)});
 s.appendChild(el('label',{'class':'check'},[on,el('span',{text:'TV an diesem Tag aktiv'})]));base.forEach(function(x){s.appendChild(x)});
@@ -210,15 +231,17 @@ data.children.length>1?el('p',{},[el('button',{'class':'danger',text:'Profil lö
 var n=el('input',{maxlength:'20',placeholder:'Name','aria-label':'Name des neuen Kindes'});
 root.appendChild(el('section',{},[el('h2',{text:'Neues Kind'}),n,el('p',{},[el('button',{text:'Anlegen',on:function(){if(n.value.trim())act({a:'add',name:n.value})}})])]));
 }
-function toggle(label,on,a){return el('div',{'class':'row'},[el('span',{text:label}),el('button',{'class':on?'':'off',text:on?'an':'aus',on:function(){act({a:a,v:on?0:1})}})]);}
+function toggle(label,on,a){return el('div',{'class':'row'},[el('span',{text:label}),el('button',{'class':'off',role:'switch','aria-checked':on?'true':'false','aria-label':t(label),text:on?'an':'aus',on:function(){act({a:a,v:on?0:1})}})]);}
 function vTv(root){
-root.appendChild(el('section',{},[el('div',{'class':'row'},[el('strong',{text:data.adult?'Erwachsenenmodus':'Kindermodus'}),
+root.appendChild(el('section',{},[el('div',{'class':'row'},[el('strong',{raw:'Current mode: '+(data.adult?'Adults':'Children')}),
 el('button',{text:data.adult?'Zurück zu den Kindern':'Erwachsenenmodus öffnen',on:function(){act({a:'adult',v:data.adult?0:1})}})])]));
-root.appendChild(el('section',{},[el('div',{'class':'row'},[el('strong',{text:data.locked?'TV ist gesperrt':'TV ist frei'}),
+root.appendChild(el('section',{},[el('div',{'class':'row'},[el('strong',{raw:'Screen-time lock: '+(data.locked?'On':'Off')}),
 el('button',{'class':'danger',text:data.locked?'Entsperren':'Jetzt sperren',on:function(){act({a:'lock',v:data.locked?0:1})}})])]));
 var box=el('textarea',{maxlength:'200',rows:'3',placeholder:'Zum Beispiel: Essen ist fertig!','aria-label':'Nachricht'});box.value=draft;box.oninput=function(){draft=box.value};
 root.appendChild(el('section',{},[el('h2',{text:'Nachricht an den TV'}),box,
 el('p',{},[el('button',{text:'Senden',on:function(){if(box.value.trim()){var t=box.value;draft='';act({a:'msg',text:t});}}})])]));
+}
+function vSettings(root){
 var pin=el('input',{type:'password',inputmode:'numeric',maxlength:'4',placeholder:'Neue PIN, 4 Ziffern',autocomplete:'off','aria-label':'Neue PIN'});
 root.appendChild(el('section',{},[el('h2',{text:'Einstellungen'}),toggle('Ruhige Animationen',data.calm,'calm'),
 el('div',{'class':'row'},[el('span',{text:'TV-Einstellungen (10 Minuten ohne Wächter)'}),el('button',{'class':'off',text:'Öffnen',on:function(){act({a:'settings'})}})]),
@@ -231,6 +254,45 @@ el('div',{'class':'row'},[el('button',{'class':'off',text:'Umbenennen',on:functi
 if(data.devices.length)list.appendChild(el('p',{},[el('button',{'class':'danger',text:'Alle entfernen',on:function(){if(confirm(t('Alle Handys entfernen? Sie müssen sich neu koppeln.')))act({a:'devices'})}})]));
 root.appendChild(list);
 }
+
+function favouriteAction(index,operation){
+return act({a:'favourite',index:index,operation:operation,revision:data.favouritesRevision});
+}
+function vFavourites(root){
+root.appendChild(el('h2',{raw:'Favourite shows'}));root.appendChild(el('p',{'class':'muted',raw:'Your adult home carousel. Saved changes appear on the TV automatically.'}));
+if(editing&&editing.favourite){favouriteForm(root);return;}
+root.appendChild(el('p',{},[el('button',{'data-focus':'add-favourite',raw:'Add show',on:function(){editing={favourite:true,index:-1,title:'',package:'au.net.abc.iview',link:'',art:'',revision:data.favouritesRevision};render();document.getElementById('fav-title').focus();}})]));
+(data.favourites||[]).forEach(function(f,i){
+var key=f.package+'|'+f.link;var service=f.package=='au.net.abc.iview'?'ABC iview':f.package=='au.com.ninenow.ctv'?'9Now':'Other app';
+var left=el('button',{'class':'off','data-focus':'earlier-'+key,'aria-label':'Move '+f.title+' earlier',raw:'Earlier',on:function(){favouriteAction(i,'left');}}),right=el('button',{'class':'off','data-focus':'later-'+key,'aria-label':'Move '+f.title+' later',raw:'Later',on:function(){favouriteAction(i,'right');}});left.disabled=i==0;right.disabled=i==data.favourites.length-1;
+var art=/^asset:(elementary|lego|spicks|stole|portrait)\.jpg$/.test(f.art)?el('img',{src:'/art/favourites/'+f.art.substring(6),alt:'',loading:'lazy'}):el('div',{'aria-hidden':'true',style:'height:64px;border-radius:8px;background:#2a313d'});
+root.appendChild(el('section',{'class':'favourite'},[art,el('div',{},[el('h2',{raw:f.title}),el('p',{'class':'muted',raw:service+' · '+(i+1)+' of '+data.favourites.length})]),
+el('div',{'class':'days'},[el('button',{'class':'off','data-focus':'edit-'+key,'aria-label':'Edit '+f.title,raw:'Edit',on:function(){editing=Object.assign({favourite:true,index:i,revision:data.favouritesRevision},f);render();document.getElementById('fav-title').focus();}}),left,right,
+el('button',{'class':'danger','aria-label':'Remove '+f.title,raw:'Remove',on:function(){if(confirm('Remove '+f.title+' from favourites?'))favouriteAction(i,'remove');}})])]));});
+if(!data.favourites.length)root.appendChild(el('section',{},[el('h2',{raw:'Make yourself at home'}),el('p',{'class':'muted',raw:'Add a show to start your favourites carousel.'})]));
+}
+function favouriteForm(root){
+var f=editing;
+var name=el('input',{id:'fav-title',value:f.title,maxlength:'100',autocomplete:'off'}),app=el('select',{id:'fav-app'});
+[['au.net.abc.iview','ABC iview'],['au.com.ninenow.ctv','9Now'],['custom','Other app']].forEach(function(a){app.appendChild(el('option',{value:a[0],raw:a[1]}));});
+app.value=['au.net.abc.iview','au.com.ninenow.ctv'].indexOf(f.package)>=0?f.package:'custom';
+var pkg=el('input',{id:'fav-package',value:f.package,maxlength:'200'}),custom=el('details',{},[el('summary',{raw:'Advanced app settings'}),el('label',{'for':'fav-package',raw:'Android app package'}),pkg]);custom.hidden=app.value!='custom';if(!custom.hidden)custom.open=true;
+var link=el('input',{id:'fav-link',value:f.link,maxlength:'1200',placeholder:'Paste the show page address',inputmode:'url',autocomplete:'off'});
+var artChoice=el('select',{id:'fav-art-choice'});artChoice.appendChild(el('option',{value:'none',raw:'Plain background'}));
+[['elementary','Elementary'],['lego','LEGO Masters'],['spicks','Spicks and Specks'],['stole','Stuff the British Stole'],['portrait','Portrait Artist of the Year Australia']].forEach(function(a){artChoice.appendChild(el('option',{value:'asset:'+a[0]+'.jpg',raw:a[1]+' artwork'}));});
+artChoice.appendChild(el('option',{value:'custom',raw:'Use an image URL'}));artChoice.value=!f.art?'none':f.art.indexOf('asset:')==0?f.art:'custom';
+var art=el('input',{id:'fav-art',value:f.art.indexOf('https://')==0?f.art:'',maxlength:'1600',placeholder:'https://…',inputmode:'url',autocomplete:'off'}),imageFields=el('div',{},[el('label',{'for':'fav-art',raw:'Image URL'}),art,el('p',{'class':'muted',raw:'Use a direct HTTPS image link. The TV saves a local copy when it loads.'})]);imageFields.hidden=artChoice.value!='custom';
+function remember(){f.title=name.value;f.package=app.value=='custom'?pkg.value:app.value;f.link=link.value;f.art=artChoice.value=='none'?'':artChoice.value=='custom'?art.value:artChoice.value;}
+[name,pkg,link,art].forEach(function(field){field.oninput=remember;});
+app.onchange=function(){custom.hidden=app.value!='custom';custom.open=!custom.hidden;remember();};artChoice.onchange=function(){imageFields.hidden=artChoice.value!='custom';remember();};
+root.appendChild(el('section',{},[el('h2',{raw:f.index<0?'Add show':'Edit show'}),el('label',{'for':'fav-title',raw:'Show name'}),name,el('label',{'for':'fav-app',raw:'Watch on'}),app,custom,
+el('label',{'for':'fav-link',raw:'Show page link'}),link,el('p',{'class':'muted',raw:'Paste the show page address from the streaming service. Episode links can work too, if the TV app supports them.'}),
+el('label',{'for':'fav-art-choice',raw:'Background image'}),artChoice,imageFields,
+el('div',{'class':'days'},[el('button',{raw:'Save show',on:function(){remember();act({a:'favourite',operation:'save',index:f.index,revision:f.revision,title:f.title,package:f.package,link:f.link,art:f.art},function(){editing=null;});}}),
+el('button',{'class':'off',raw:'Cancel',on:function(){editing=null;render();}})]),
+el('details',{},[el('summary',{raw:'Changes made on another device?'}),el('p',{'class':'muted',raw:'Reload the saved list if someone edited favourites on the TV or another phone. This discards this draft.'}),el('button',{'class':'off',raw:'Discard draft and reload',on:function(){if(!confirm('Discard this draft and reload the saved favourites?'))return;post('/api/state').then(function(d){if(d.error){notice(d.error,true);return;}data=d;editing=null;render();notice('Latest favourites loaded');},function(){notice('Could not reconnect. Your draft is still here.',true);});}})])]));
+}
+
 function when(ms){return new Date(ms).toLocaleString(lang=='en'?'en-GB':'de-DE',{dateStyle:'short',timeStyle:'short'})}
 </script>
 </body>

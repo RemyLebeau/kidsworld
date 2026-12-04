@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 
 import io.github.dariusquack.kidsworld.AppEntry;
 import io.github.dariusquack.kidsworld.AppRepository;
+import io.github.dariusquack.kidsworld.FavouriteShows;
 
 /**
  * Handy-Verwaltung im Heimnetz: Der TV stellt eine Seite bereit, die man im Handy-Browser öffnet. Nur gekoppelte Handys
@@ -249,7 +250,7 @@ public final class KidsRemote {
 
     private void art(OutputStream out, String file) throws IOException {
         try {
-            send(out, "200 OK", "image/png", readAll(ctx.getAssets().open(file)));
+            send(out, "200 OK", file.endsWith(".jpg") ? "image/jpeg" : "image/png", readAll(ctx.getAssets().open(file)));
         } catch (IOException e) {
             send(out, "404 Not Found", "text/plain", new byte[0]);
         }
@@ -422,6 +423,9 @@ public final class KidsRemote {
         StringBuilder b = new StringBuilder("{");
         field(b, "locked", gate.lockedNow());
         field(b, "adult", lock.adultMode());
+        String favourites = FavouriteShows.remoteState(ctx);
+        b.append("\"favourites\":").append(favourites).append(',');
+        field(b, "favouritesRevision", Integer.toString(favourites.hashCode()));
         field(b, "calm", lock.calmMotion());
         b.append("\"devices\":[");
         for (String h : knownDevices()) {
@@ -556,6 +560,8 @@ public final class KidsRemote {
         String a = q.get("a");
         if (a == null) return ctx.getString(R.string.sc_err_action);
         switch (a) {
+            case "favourite":
+                return FavouriteShows.change(ctx, q);
             case "adult":
                 if ("0".equals(q.get("v"))) {
                     if (!lock.endAdultMode()) return ctx.getString(R.string.sc_adult_lock_failed);

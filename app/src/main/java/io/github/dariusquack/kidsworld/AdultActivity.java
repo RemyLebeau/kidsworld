@@ -22,6 +22,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ScrollView;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -51,6 +52,10 @@ public final class AdultActivity extends Activity {
     private AppAdapter adapter;
     private boolean packagesRegistered;
     private int loadGeneration;
+    private FavouritesBanner favourites;
+    private ScrollView contentScroll;
+    private String focusedPackage;
+    private boolean loading = true;
 
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override
@@ -72,39 +77,53 @@ public final class AdultActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(40), dp(28), dp(40), dp(20));
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF131720, 0xFF07090D}));
+        root.setPadding(dp(48), dp(27), dp(48), dp(27));
+        root.setBackgroundColor(AdultUi.CANVAS);
 
         LinearLayout actions = new LinearLayout(this);
         actions.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = label(getString(R.string.sc_adult_mode), 24);
+        TextView title = label("Home", 24);
         actions.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        actions.addView(button(R.string.sc_adult_inputs, this::openInputs));
+        actions.addView(actionButton("Customise", this::customise));
         actions.addView(button(R.string.sc_adult_children, () -> {
             if (lock.endAdultMode()) returnToHome();
             else Toast.makeText(this, R.string.sc_adult_lock_failed, Toast.LENGTH_LONG).show();
         }));
-        actions.addView(button(R.string.sc_adult_inputs, this::openInputs));
-        actions.addView(button(R.string.sc_adult_settings, () -> HomeApps.openSettings(this)));
-        actions.addView(button(R.string.sc_adult_configure, this::chooseApps));
         root.addView(actions);
 
-        empty = label(getString(R.string.sc_adult_empty), 18);
-        empty.setPadding(0, dp(40), 0, 0);
+        contentScroll = new ScrollView(this);
+        contentScroll.setFillViewport(true);
+        contentScroll.setClipToPadding(false);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(4), dp(18), dp(4), dp(8));
+        contentScroll.addView(content);
+        root.addView(contentScroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        favourites = new FavouritesBanner(this);
+        content.addView(favourites, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView appsHeading = label("Apps", 20);
+        appsHeading.setPadding(0, dp(22), 0, dp(10));
+        content.addView(appsHeading);
+        empty = label("Loading apps…", 18);
+        empty.setPadding(0, dp(8), 0, dp(16));
         empty.setTextColor(0xFFADB3C0);
-        empty.setVisibility(View.GONE);
-        root.addView(empty);
+        empty.setVisibility(View.VISIBLE);
+        content.addView(empty);
 
         grid = new RecyclerView(this);
         grid.setLayoutManager(new GridLayoutManager(this, 5));
         grid.setClipToPadding(false);
         grid.setClipChildren(false);
-        grid.setPadding(0, dp(24), 0, dp(8));
+        grid.setPadding(0, dp(4), 0, dp(8));
+        grid.setNestedScrollingEnabled(false);
         adapter = new AppAdapter();
         grid.setAdapter(adapter);
-        root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        content.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(148)));
         setContentView(root);
-        actions.getChildAt(1).requestFocus();
+        favourites.focusContent();
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -147,16 +166,19 @@ public final class AdultActivity extends Activity {
                 List<AppEntry> loaded = AppRepository.load(getApplicationContext(), true);
                 main.post(() -> {
                     if (isDestroyed() || generation != loadGeneration) return;
-                    boolean firstLoad = allApps.isEmpty();
+                    loading = false;
                     allApps.clear();
                     allApps.addAll(loaded);
                     applyVisibility();
-                    if (firstLoad && !apps.isEmpty()) grid.post(() -> grid.requestFocus());
+
                 });
             } catch (RuntimeException failure) {
                 main.post(() -> {
-                    if (!isDestroyed()) Toast.makeText(this, R.string.sc_adult_load_failed,
-                            Toast.LENGTH_LONG).show();
+                    if (!isDestroyed()) {
+                        loading = false;
+                        empty.setText(R.string.sc_adult_load_failed);
+                        empty.setVisibility(View.VISIBLE);
+                    }
                 });
             }
         });
@@ -164,12 +186,46 @@ public final class AdultActivity extends Activity {
 
     private void applyVisibility() {
         Set<String> hidden = homePreferences.getStringSet("hidden_apps", java.util.Collections.emptySet());
+        String restore = grid.hasFocus() ? focusedPackage : null;
         apps.clear();
         for (AppEntry app : HomeApps.recentFirst(this, allApps)) {
             if (!hidden.contains(app.pkg)) apps.add(app);
         }
         adapter.notifyDataSetChanged();
-        empty.setVisibility(apps.isEmpty() ? View.VISIBLE : View.GONE);
+        empty.setText(loading ? "Loading apps…" : getString(R.string.sc_adult_empty));
+        empty.setVisibility(loading || apps.isEmpty() ? View.VISIBLE : View.GONE);
+        grid.getLayoutParams().height = dp(((apps.size() + 4) / 5) * 140 + 12);
+        grid.requestLayout();
+        if (restore != null) {
+            int position = 0;
+            for (int i = 0; i < apps.size(); i++) if (restore.equals(apps.get(i).pkg)) { position = i; break; }
+            final int target = position;
+            grid.post(() -> {
+                if (isDestroyed()) return;
+                RecyclerView.ViewHolder holder = grid.findViewHolderForAdapterPosition(target);
+                if (holder != null) holder.itemView.requestFocus();
+                else if (apps.isEmpty()) favourites.focusContent();
+            });
+        }
+    }
+
+    private void customise() {
+        new AlertDialog.Builder(this).setTitle("Customise home")
+                .setItems(new String[]{"Choose apps", "Edit favourite shows", "TV settings"}, (dialog, position) -> {
+                    if (position == 0) chooseApps();
+                    else if (position == 1) favourites.configure();
+                    else HomeApps.openSettings(this);
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    @Override protected void onPause() {
+        View focus = getCurrentFocus();
+        focusedPackage = null;
+        while (focus != null && focus != grid) {
+            if (focus.getTag() instanceof String) { focusedPackage = (String) focus.getTag(); break; }
+            focus = focus.getParent() instanceof View ? (View) focus.getParent() : null;
+        }
+        super.onPause();
     }
 
     private void chooseApps() {
@@ -205,32 +261,25 @@ public final class AdultActivity extends Activity {
     }
 
     private TextView button(int title, Runnable action) {
-        TextView button = label(getString(title), 14);
+        return actionButton(getString(title), action);
+    }
+
+    private TextView actionButton(String title, Runnable action) {
+        TextView button = label(title, 18);
         button.setGravity(Gravity.CENTER);
         button.setPadding(dp(14), 0, dp(14), 0);
         button.setFocusable(true);
-        button.setBackground(focusBackground());
+        button.setBackground(AdultUi.surface(this, 8));
+        AdultUi.buttonSemantics(button);
         button.setOnClickListener(view -> action.run());
         LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(44));
         layout.setMarginStart(dp(8));
         button.setLayoutParams(layout);
         return button;
     }
 
-    private StateListDrawable focusBackground() {
-        StateListDrawable background = new StateListDrawable();
-        GradientDrawable focused = new GradientDrawable();
-        focused.setColor(0xFF303744);
-        focused.setCornerRadius(dp(10));
-        focused.setStroke(dp(1), 0xFFE5EAF2);
-        background.addState(new int[]{android.R.attr.state_focused}, focused);
-        GradientDrawable normal = new GradientDrawable();
-        normal.setColor(0xFF181D26);
-        normal.setCornerRadius(dp(10));
-        background.addState(new int[]{}, normal);
-        return background;
-    }
+    private StateListDrawable focusBackground() { return AdultUi.surface(this, 12); }
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -239,11 +288,14 @@ public final class AdultActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Home remains available until the explicit Return to children action.
-        grid.scrollToPosition(0);
+        focusedPackage = null;
+        favourites.focusContent();
+        if (lock.calmMotion()) contentScroll.scrollTo(0, 0); else contentScroll.smoothScrollTo(0, 0);
     }
 
     @Override
     protected void onDestroy() {
+        if (favourites != null) favourites.close();
         if (packagesRegistered) unregisterReceiver(packages);
         main.removeCallbacksAndMessages(null);
         worker.shutdownNow();
@@ -251,6 +303,12 @@ public final class AdultActivity extends Activity {
     }
 
     private final class AppAdapter extends RecyclerView.Adapter<AppHolder> {
+        AppAdapter() { setHasStableIds(true); }
+        @Override public long getItemId(int position) {
+            long id = 0xcbf29ce484222325L;
+            for (char value : apps.get(position).pkg.toCharArray()) { id ^= value; id *= 0x100000001b3L; }
+            return id;
+        }
         @Override
         public AppHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LinearLayout tile = new LinearLayout(AdultActivity.this);
@@ -270,7 +328,8 @@ public final class AdultActivity extends Activity {
             image.setBackground(imageBackground);
             image.setClipToOutline(true);
             tile.addView(image, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-            TextView title = label("", 14);
+            TextView title = label("", 18);
+            title.setTypeface(getResources().getFont(R.font.outfit_regular));
             title.setGravity(Gravity.CENTER);
             title.setPadding(dp(2), dp(6), dp(2), 0);
             title.setSingleLine(true);
@@ -278,9 +337,9 @@ public final class AdultActivity extends Activity {
             title.setTextColor(0xFFB4BDCD);
             tile.addView(title);
             tile.setOnFocusChangeListener((view, focused) -> {
-                float scale = focused ? 1.035f : 1f;
-                view.animate().scaleX(scale).scaleY(scale).setDuration(120).start();
-                view.setElevation(focused ? dp(8) : 0);
+                float scale = focused && !lock.calmMotion() ? 1.025f : 1f;
+                view.animate().scaleX(scale).scaleY(scale).setDuration(lock.calmMotion() ? 0 : 120).start();
+                view.setElevation(focused ? dp(4) : 0);
                 title.setTextColor(focused ? Color.WHITE : 0xFFB4BDCD);
             });
             return new AppHolder(tile, image, title);
@@ -289,6 +348,8 @@ public final class AdultActivity extends Activity {
         @Override
         public void onBindViewHolder(AppHolder holder, int position) {
             AppEntry app = apps.get(position);
+            holder.itemView.setTag(app.pkg);
+            AdultUi.buttonSemantics(holder.itemView);
             holder.title.setText(app.label);
             holder.image.setImageDrawable(app.banner != null ? app.banner : app.icon);
             holder.itemView.setContentDescription(app.label);

@@ -81,6 +81,7 @@ final class RemoteText {
 
     /** Nur Bilder aus diesen Ordnern dürfen ausgeliefert werden, keine Pfade nach außen. */
     static boolean safeArt(String file) {
-        return file.matches("avatare/[a-z_]+\\.png");
+        return file.matches("avatare/[a-z_]+\\.png")
+                || file.matches("favourites/(elementary|lego|spicks|stole|portrait)\\.jpg");
     }
 }
